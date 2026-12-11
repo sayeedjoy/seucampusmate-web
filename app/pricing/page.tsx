@@ -21,11 +21,11 @@ const FAQ = [
   },
   {
     q: "How am I billed, and who processes payment?",
-    a: "Premium is a recurring subscription (monthly or yearly) processed by Paddle.com, our Merchant of Record. Paddle handles payment, invoicing and applicable taxes. Your subscription renews automatically until you cancel.",
+    a: "Premium is a one-time purchase of USD 9.99 that gives you lifetime access. Payment is processed by Paddle.com, our Merchant of Record, which handles payment, invoicing and applicable taxes. There is no subscription and nothing renews.",
   },
   {
-    q: "Can I cancel anytime?",
-    a: "Yes. You can cancel your subscription at any time; you'll keep Premium access until the end of the current billing period. See our Refund Policy for refund eligibility.",
+    q: "Can I get a refund?",
+    a: "Yes. You can request a full refund within 14 days of your purchase. See our Refund Policy for details.",
   },
 ];
 
@@ -38,8 +38,8 @@ export default function PricingPage() {
             Simple, student-friendly pricing
           </h1>
           <p className="mx-auto max-w-2xl text-lg text-muted-foreground">
-            Start free and upgrade when you need unlimited exports and tools. No
-            hidden fees — cancel anytime.
+            Start free and upgrade when you need unlimited exports and tools. Pay
+            once — no subscriptions, no hidden fees.
           </p>
         </div>
 

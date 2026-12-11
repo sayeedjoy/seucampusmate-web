@@ -1,14 +1,11 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
 import { Check, X, Crown } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
 import { siteConfig } from "@/site.config";
 import { usePremium } from "@/hooks/use-premium";
 import { usePaddle } from "@/hooks/use-paddle";
-import type { BillingCycle } from "@/lib/paddle/client";
 
 type Row = { label: string; free: string | boolean; premium: string | boolean };
 
@@ -35,37 +32,12 @@ function Cell({ value }: { value: string | boolean }) {
 }
 
 export function PricingPlans() {
-  const [cycle, setCycle] = useState<BillingCycle>("monthly");
   const { isPremium } = usePremium();
   const { openCheckout, loading } = usePaddle();
   const { business } = siteConfig;
 
-  const price = cycle === "monthly" ? business.priceMonthly : business.priceYearly;
-  const period = cycle === "monthly" ? "/month" : "/year";
-
   return (
     <div className="space-y-10">
-      {/* Billing cycle toggle */}
-      <div className="flex justify-center">
-        <div className="inline-flex items-center gap-1 rounded-full border bg-muted/40 p-1">
-          {(["monthly", "yearly"] as const).map((c) => (
-            <button
-              key={c}
-              type="button"
-              onClick={() => setCycle(c)}
-              className={cn(
-                "rounded-full px-4 py-1.5 text-sm font-medium capitalize transition-colors",
-                cycle === c
-                  ? "bg-background text-foreground shadow-sm"
-                  : "text-muted-foreground hover:text-foreground"
-              )}
-            >
-              {c}
-            </button>
-          ))}
-        </div>
-      </div>
-
       <div className="grid gap-6 lg:grid-cols-2">
         {/* Free plan */}
         <div className="flex flex-col rounded-2xl border bg-card p-8">
@@ -85,17 +57,17 @@ export function PricingPlans() {
         {/* Premium plan */}
         <div className="relative flex flex-col rounded-2xl border-2 border-primary bg-card p-8 shadow-lg">
           <span className="absolute -top-3 left-8 inline-flex items-center gap-1 rounded-full bg-primary px-3 py-1 text-xs font-medium text-primary-foreground">
-            <Crown className="h-3 w-3" /> Most popular
+            <Crown className="h-3 w-3" /> Lifetime access
           </span>
           <h2 className="text-lg font-semibold text-foreground">Premium</h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Unlimited access to every CampusMate tool.
+            Pay once, get unlimited access to every CampusMate tool forever.
           </p>
           <div className="mt-6 flex items-baseline gap-1">
             <span className="text-4xl font-bold text-foreground">
-              {business.currency} {price}
+              {business.currency} {business.price}
             </span>
-            <span className="text-muted-foreground">{period}</span>
+            <span className="text-muted-foreground">one-time</span>
           </div>
           {isPremium ? (
             <Button className="mt-6" disabled>
@@ -105,13 +77,13 @@ export function PricingPlans() {
             <Button
               className="mt-6"
               disabled={loading}
-              onClick={() => openCheckout(cycle)}
+              onClick={() => openCheckout()}
             >
               {loading ? "Opening checkout…" : "Upgrade to Premium"}
             </Button>
           )}
           <p className="mt-3 text-xs text-muted-foreground">
-            Billed securely by Paddle, our Merchant of Record. Cancel anytime.
+            One-time payment, no subscription. Processed securely by Paddle, our Merchant of Record.
           </p>
         </div>
       </div>
@@ -153,7 +125,7 @@ export function PricingPlans() {
       </div>
 
       <p className="text-center text-sm text-muted-foreground">
-        Subscriptions renew automatically until cancelled. See our{" "}
+        Premium is a one-time purchase — no recurring charges. See our{" "}
         <Link href="/refund-policy" className="text-primary hover:underline">
           Refund Policy
         </Link>{" "}
@@ -161,7 +133,7 @@ export function PricingPlans() {
         <Link href="/terms" className="text-primary hover:underline">
           Terms of Service
         </Link>
-        {" "}for cancellation and refund details.
+        {" "}for refund details.
       </p>
     </div>
   );

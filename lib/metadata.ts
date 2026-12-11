@@ -159,7 +159,7 @@ export const pageMetadata = {
   refundPolicy: {
     title: "Refund Policy",
     description:
-      "SEU CampusMate's cancellation and refund policy for Premium subscriptions, including how to cancel and how to request a refund.",
+      "SEU CampusMate's refund policy for the one-time Premium purchase, including the 14-day refund window and how to request a refund.",
     path: "/refund-policy",
   },
   curriculum: {

@@ -18,7 +18,7 @@ import { UpgradeDialog } from "./UpgradeDialog";
  * ⚠️ Phase 1: `isPremium` is read from localStorage and is NOT a secure, server-verified
  * entitlement — it can be toggled by the user. This is enough for the freemium UX and for
  * Paddle *domain approval* (which reviews the website, not a live billing backend). Phase 2
- * replaces this with user accounts + a subscription record updated via Paddle webhooks.
+ * replaces this with user accounts + a purchase record updated via Paddle webhooks.
  */
 
 const STORAGE_KEY = "cm_premium_v1";

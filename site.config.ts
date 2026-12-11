@@ -39,26 +39,18 @@ export const siteConfig = {
     { href: "/refund-policy", label: "Refund Policy" },
   ] as const,
 
-  // ⚠️ PLACEHOLDERS — replace with your real business/legal details before submitting
-  // to Paddle. The legal name must also appear in the Terms of Service.
   business: {
-    legalName: "[YOUR LEGAL NAME / COMPANY NAME]",
-    address: "[YOUR REGISTERED ADDRESS]",
-    supportEmail: "[YOUR SUPPORT EMAIL]",
-    phone: "[YOUR CONTACT PHONE]",
-    governingLaw: "[YOUR JURISDICTION, e.g. Bangladesh]",
-    // Pricing shown across the site — keep in sync with your Paddle catalog.
-    priceMonthly: "[PRICE]",
-    priceYearly: "[PRICE]",
+    legalName: "SEU CampusMate",
+    supportEmail: "hellojubairmoaj@gmail.com",
+    // One-time (lifetime) Premium purchase — keep in sync with your Paddle catalog.
+    price: "9.99",
     currency: "USD",
-    refundWindowDays: "[N]",
+    refundWindowDays: "14",
   },
 
   social: {
     github: "https://github.com/sayeedjoy/seucampusmate-web",
-    facebook: "https://facebook.com",
-    linkedin: "https://linkedin.com",
-    email: "mailto:contact@campusmate.com",
+    email: "mailto:hellojubairmoaj@gmail.com",
   },
 
   openGraph: {

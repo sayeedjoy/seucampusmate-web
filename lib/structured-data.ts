@@ -11,7 +11,7 @@ export interface OrganizationStructuredData {
     contactType: string;
     email: string;
   };
-  address: {
+  address?: {
     "@type": string;
     addressCountry: string;
     addressLocality: string;
@@ -73,19 +73,11 @@ export function getOrganizationStructuredData(): OrganizationStructuredData {
     description: "A comprehensive student companion app for Southeast University offering academic tools, calculators, and campus resources.",
     url: "https://campusmate.app",
     logo: "https://campusmate.app/logo.webp",
-    sameAs: [
-      "https://github.com/seu-campusmate",
-      "https://discord.gg/seu-campusmate"
-    ],
+    sameAs: ["https://github.com/sayeedjoy/seucampusmate-web"],
     contactPoint: {
       "@type": "ContactPoint",
       contactType: "customer service",
-      email: "contact@campusmate.app"
-    },
-    address: {
-      "@type": "PostalAddress",
-      addressCountry: "BD",
-      addressLocality: "Dhaka"
+      email: "hellojubairmoaj@gmail.com"
     }
   };
 }

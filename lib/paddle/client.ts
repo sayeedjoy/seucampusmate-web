@@ -22,13 +22,8 @@ export function getPaddleClientToken(): string | undefined {
   return process.env.NEXT_PUBLIC_PADDLE_CLIENT_TOKEN || undefined;
 }
 
-/** Monthly / yearly price IDs created in your Paddle catalog (placeholders for now). */
-export const PADDLE_PRICE_IDS = {
-  monthly: process.env.NEXT_PUBLIC_PADDLE_PRICE_MONTHLY || "",
-  yearly: process.env.NEXT_PUBLIC_PADDLE_PRICE_YEARLY || "",
-} as const;
-
-export type BillingCycle = keyof typeof PADDLE_PRICE_IDS;
+/** Price ID of the one-time Premium purchase created in your Paddle catalog. */
+export const PADDLE_PRICE_ID = process.env.NEXT_PUBLIC_PADDLE_PRICE_ONETIME || "";
 
 /** True once real Paddle config has been supplied via env. */
 export function isPaddleConfigured(): boolean {

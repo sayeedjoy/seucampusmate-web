@@ -146,10 +146,10 @@ export default function PrivacyPage() {
 
           <div className="bg-white rounded-xl shadow-lg p-8">
             <h2 className="text-2xl font-semibold text-gray-900 mb-6">
-              Payment and Subscription Data
+              Payment Data
             </h2>
             <p className="text-gray-600 mb-4">
-              When you purchase a Premium subscription, payment is processed by
+              When you purchase Premium, payment is processed by
               Paddle.com Market Limited ("Paddle"), our Merchant of Record. We do
               not collect or store your full card or banking details — these are
               handled directly by Paddle under their own privacy policy.
@@ -161,7 +161,7 @@ export default function PrivacyPage() {
               </li>
               <li>
                 • Paddle shares limited data back with us — for example your
-                subscription status, plan, and the email associated with the
+                purchase status and the email associated with the
                 order — so we can provide and manage your Premium access.
               </li>
               <li>
@@ -224,10 +224,6 @@ export default function PrivacyPage() {
                 <strong>Operated by:</strong> {business.legalName}
                 <br />
                 <strong>Email:</strong> {business.supportEmail}
-                <br />
-                <strong>Address:</strong> {business.address}
-                <br />
-                <strong>Phone:</strong> {business.phone}
               </p>
             </div>
           </div>

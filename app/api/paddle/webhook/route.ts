@@ -6,7 +6,7 @@ import { NextResponse } from "next/server";
  *
  * Phase 1 scaffolding: verifies the Paddle-Signature header and acknowledges events so you
  * can point Paddle at this URL today. It does NOT yet persist entitlements — that lands in
- * Phase 2 alongside user accounts + a subscriptions table.
+ * Phase 2 alongside user accounts + a purchases table.
  *
  * Signature docs: https://developer.paddle.com/webhooks/signature-verification
  * Set PADDLE_WEBHOOK_SECRET from Paddle > Notifications > (your destination).
@@ -68,14 +68,12 @@ export async function POST(request: Request) {
   }
 
   switch (event.event_type) {
-    case "subscription.created":
-    case "subscription.updated":
-    case "subscription.activated":
-      // TODO Phase 2: look up the user by the Paddle customer email and grant Premium.
+    case "transaction.completed":
+      // TODO Phase 2: look up the user by the Paddle customer email and grant lifetime Premium.
       break;
-    case "subscription.canceled":
-    case "subscription.paused":
-      // TODO Phase 2: revoke Premium for the associated user.
+    case "adjustment.created":
+    case "adjustment.updated":
+      // TODO Phase 2: on an approved refund, revoke Premium for the associated user.
       break;
     default:
       // Acknowledge other events without action.

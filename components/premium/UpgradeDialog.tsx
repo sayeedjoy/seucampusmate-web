@@ -65,13 +65,13 @@ export function UpgradeDialog({
           <Button
             className="w-full"
             disabled={loading}
-            onClick={() => openCheckout("monthly")}
+            onClick={() => openCheckout()}
           >
             {loading ? "Opening checkout…" : "Upgrade to Premium"}
           </Button>
           <Button asChild variant="ghost" className="w-full">
             <Link href="/pricing" onClick={() => onOpenChange(false)}>
-              See all plans &amp; pricing
+              See pricing
             </Link>
           </Button>
         </DialogFooter>
