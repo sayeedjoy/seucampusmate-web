@@ -1,74 +1,77 @@
-import { Container } from "@/components/ui/container";
-import { createPageMetadata } from "@/lib/metadata";
-import { siteConfig } from "@/site.config";
+import { LegalPage } from '@/components/site/legal';
+import { createPageMetadata } from '@/lib/metadata';
+import { siteConfig } from '@/site.config';
 
-export const metadata = createPageMetadata("refundPolicy");
+export const metadata = createPageMetadata('refundPolicy');
 
 export default function RefundPolicyPage() {
   const { business } = siteConfig;
 
+  const sections = [
+    {
+      title: 'Overview',
+      body: (
+        <>
+          <p>
+            CampusMate Premium is a one-time purchase that gives lifetime access. There is no
+            subscription and you will never be charged again. Payments are processed by Paddle.com,
+            our Merchant of Record, who also handles refunds on our behalf. This policy explains
+            when you are eligible for a refund and how to request one.
+          </p>
+        </>
+      ),
+    },
+    {
+      title: 'Refund eligibility',
+      body: (
+        <>
+          <p>
+            We offer a <strong>{business.refundWindowDays}-day refund window</strong> from the date
+            of your purchase. To be eligible:
+          </p>
+          <ul>
+            <li>The refund must be requested within the window stated above.</li>
+            <li>The request must come from the person who made the purchase.</li>
+            <li>Premium access is removed once the refund is approved.</li>
+          </ul>
+          <p>
+            Approved refunds are returned to the original payment method. Processing times depend on
+            your bank or card provider.
+          </p>
+        </>
+      ),
+    },
+    {
+      title: 'Non-refundable cases',
+      body: (
+        <>
+          <ul>
+            <li>Requests made after the refund window has passed.</li>
+            <li>Accounts suspended or terminated for violating our Terms of Service.</li>
+          </ul>
+        </>
+      ),
+    },
+    {
+      title: 'How to request a refund',
+      body: (
+        <>
+          <p>
+            Email us at <strong>{business.supportEmail}</strong> with the email address used for the
+            purchase and your order or receipt ID (included in the confirmation email from Paddle).
+            We&apos;ll respond within a reasonable timeframe. You may also contact Paddle directly
+            through the receipt they send you.
+          </p>
+        </>
+      ),
+    },
+  ];
+
   return (
-    <Container className="py-16">
-      <div className="mx-auto max-w-4xl">
-        <div className="mb-12 text-center">
-          <h1 className="mb-4 text-4xl font-bold text-foreground">Refund Policy</h1>
-          <p className="text-xl text-muted-foreground">
-            Refund terms for CampusMate Premium.
-          </p>
-          <p className="mt-2 text-sm text-muted-foreground/70">
-            Last updated: {new Date().toLocaleDateString()}
-          </p>
-        </div>
-
-        <div className="space-y-8">
-          <section className="rounded-xl border bg-card p-8">
-            <h2 className="mb-4 text-2xl font-semibold text-foreground">Overview</h2>
-            <p className="text-muted-foreground">
-              CampusMate Premium is a one-time purchase that gives lifetime access. There is
-              no subscription and you will never be charged again. Payments are processed by
-              Paddle.com, our Merchant of Record, who also handles refunds on our behalf.
-              This policy explains when you are eligible for a refund and how to request one.
-            </p>
-          </section>
-
-          <section className="rounded-xl border bg-card p-8">
-            <h2 className="mb-4 text-2xl font-semibold text-foreground">Refund eligibility</h2>
-            <p className="mb-3 text-muted-foreground">
-              We offer a <strong>{business.refundWindowDays}-day refund window</strong> from
-              the date of your purchase. To be eligible:
-            </p>
-            <ul className="space-y-2 text-muted-foreground">
-              <li>• The refund must be requested within the window stated above.</li>
-              <li>• The request must come from the person who made the purchase.</li>
-              <li>• Premium access is removed once the refund is approved.</li>
-            </ul>
-            <p className="mt-3 text-muted-foreground">
-              Approved refunds are returned to the original payment method. Processing times
-              depend on your bank or card provider.
-            </p>
-          </section>
-
-          <section className="rounded-xl border bg-card p-8">
-            <h2 className="mb-4 text-2xl font-semibold text-foreground">Non-refundable cases</h2>
-            <ul className="space-y-2 text-muted-foreground">
-              <li>• Requests made after the refund window has passed.</li>
-              <li>• Accounts suspended or terminated for violating our Terms of Service.</li>
-            </ul>
-          </section>
-
-          <section className="rounded-xl border bg-card p-8">
-            <h2 className="mb-4 text-2xl font-semibold text-foreground">How to request a refund</h2>
-            <p className="text-muted-foreground">
-              Email us at{" "}
-              <span className="font-medium text-foreground">{business.supportEmail}</span>{" "}
-              with the email address used for the purchase and your order or receipt ID
-              (included in the confirmation email from Paddle). We&apos;ll respond within a
-              reasonable timeframe. You may also contact Paddle directly through the receipt
-              they send you.
-            </p>
-          </section>
-        </div>
-      </div>
-    </Container>
+    <LegalPage
+      title="Refund Policy"
+      text="Refund terms for CampusMate Premium."
+      sections={sections}
+    />
   );
 }
