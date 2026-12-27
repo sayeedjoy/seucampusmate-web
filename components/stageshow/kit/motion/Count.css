@@ -33,6 +33,10 @@
     /* Sized by its figures, so the number's letter-spacing counts as it does
        in plain text; a fixed 1ch box set tracked figures wider than the text */
     height: 1em;
+    /* Tight tracking makes the box narrower than the figure drawn in it, so
+       the window is a little wider than the box or it slices the figure's sides */
+    padding-inline: 0.12em;
+    margin-inline: -0.12em;
     overflow: hidden;
     line-height: 1;
     vertical-align: baseline;
