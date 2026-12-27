@@ -10,6 +10,7 @@ import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 import { Reveal } from '../reveal';
+import { PhoneTurn } from '../scroll';
 import { h2, lead, PhoneFrame, PillLink, TextLink, wrap, type PhoneName } from '../ui';
 import { siteConfig } from '@/site.config';
 
@@ -64,7 +65,9 @@ function Showcase({
           </Reveal>
         </div>
         <Reveal className="-order-1 hidden justify-center tab:order-none tab:w-1/2 flat:flex">
-          <PhoneFrame name={phone} />
+          <PhoneTurn from={side === 'left' ? 1 : -1}>
+            <PhoneFrame name={phone} />
+          </PhoneTurn>
         </Reveal>
       </div>
     </section>

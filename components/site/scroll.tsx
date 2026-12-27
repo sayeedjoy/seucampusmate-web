@@ -12,9 +12,9 @@ const isWide = () => window.matchMedia('(min-width: 75rem)').matches;
 /** True where the 3D phone is not running and flat phones take its place. */
 const isFlat = () => !isWide() || document.documentElement.classList.contains('no-3d');
 /** How far a tall section has been scrolled through while its stage is pinned. */
-const pinned = (section: HTMLElement) => {
+const pinned = (section: HTMLElement, view = window.innerHeight) => {
   const r = section.getBoundingClientRect();
-  return clamp(-r.top / Math.max(1, r.height - window.innerHeight));
+  return clamp(-r.top / Math.max(1, r.height - view));
 };
 
 /** Runs `step` once per frame while the page scrolls or resizes. */
@@ -49,7 +49,8 @@ function useScrollFrame<T extends HTMLElement>(step: (el: T) => void) {
 export function StackShrink({ nextId, children }: { nextId: string; children: ReactNode }) {
   const ref = useScrollFrame<HTMLDivElement>((el) => {
     const next = document.getElementById(nextId);
-    if (!next || !isWide()) {
+    // cards only stack where they are sticky, which needs a screen tall enough to hold one
+    if (!next || getComputedStyle(next).position !== 'sticky') {
       el.style.transform = '';
       return;
     }
@@ -88,7 +89,13 @@ export function MovesTrack({ children, className }: { children: ReactNode; class
 /** Ring title: fades in once the six phones have opened up. */
 export function RingTitle({ children, className }: { children: ReactNode; className?: string }) {
   const ref = useScrollFrame<HTMLDivElement>((el) => {
-    const o = isFlat() ? 1 : smooth(0.32, 0.48, pinned(el.closest<HTMLElement>('#ring')!));
+    const section = el.closest<HTMLElement>('#ring')!;
+    const pocket = !isWide() && document.documentElement.classList.contains('pocket-3d');
+    const o = pocket
+      ? smooth(0.58, 0.76, pinned(section, el.parentElement!.offsetHeight))
+      : isFlat()
+        ? 1
+        : smooth(0.32, 0.48, pinned(section));
     el.style.opacity = String(o);
     el.style.transform = o < 1 ? `scale(${0.92 + 0.08 * o})` : '';
   });
@@ -97,6 +104,24 @@ export function RingTitle({ children, className }: { children: ReactNode; classN
       {children}
     </div>
   );
+}
+
+/** Flat phone that turns to face you as it scrolls in. Only narrow screens show it. */
+export function PhoneTurn({ from = 1, children }: { from?: 1 | -1; children: ReactNode }) {
+  const ref = useScrollFrame<HTMLDivElement>((el) => {
+    if (!isFlat() || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      el.style.transform = '';
+      return;
+    }
+    // measured on the parent, which does not turn
+    const r = el.parentElement!.getBoundingClientRect();
+    if (!r.height || r.top > window.innerHeight * 1.2 || r.bottom < -200) return;
+    const k = 1 - smooth(0, 0.75, (window.innerHeight - r.top) / window.innerHeight);
+    el.style.transform = k
+      ? `perspective(900px) rotateY(${from * 42 * k}deg) rotateX(${10 * k}deg) scale(${1 - 0.1 * k})`
+      : '';
+  });
+  return <div ref={ref}>{children}</div>;
 }
 
 /** Flat phones that slide past while the ring section is pinned. */
@@ -108,9 +133,12 @@ export function PhoneLane({ children, className }: { children: ReactNode; classN
       return;
     }
     const over = Math.max(0, el.scrollWidth - document.documentElement.clientWidth);
-    const height = `${window.innerHeight + over}px`;
+    // the stage keeps its height while a phone's address bar hides, so the section does too;
+    // the minimum gives the 3D ring room to open on tablets
+    const stage = el.parentElement!.offsetHeight;
+    const height = `${Math.round(stage + Math.max(over, stage * 1.1))}px`;
     if (section.style.height !== height) section.style.height = height;
-    el.style.transform = `translate3d(${-pinned(section) * over}px,0,0)`;
+    el.style.transform = `translate3d(${-pinned(section, stage) * over}px,0,0)`;
   });
   return (
     <div ref={ref} className={cn('w-max', className)}>

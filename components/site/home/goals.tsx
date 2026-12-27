@@ -4,7 +4,9 @@ import { h2, lead, PhoneFrame, PillLink, wrap } from '../ui';
 import { CoversCard, DatesCard, DayCard } from './goals/cards';
 import { siteConfig } from '@/site.config';
 
-const cell = 'h-[500px] desk:sticky desk:h-[56vh] desk:min-h-[440px]';
+/** Under `desk` the cards stack only where the screen is tall enough to show a whole one. */
+const cell =
+  'h-[500px] [@media(width<75rem)_and_(min-height:37rem)]:sticky desk:sticky desk:h-[56vh] desk:min-h-[440px]';
 
 export function Goals() {
   return (
@@ -24,19 +26,19 @@ export function Goals() {
             <PillLink href={siteConfig.playStoreUrl}>Set up your routine</PillLink>
           </Reveal>
           <div id="goals-stack" className="flex flex-col gap-4 desk:gap-0">
-            <div id="goal-card-1" className={`${cell} desk:top-[126px] desk:z-1`}>
+            <div id="goal-card-1" className={`${cell} top-[76px] desk:top-[126px] desk:z-1`}>
               <StackShrink nextId="goal-card-2">
                 <DatesCard />
               </StackShrink>
             </div>
             <div className="hidden h-[calc(10vh+44px)] desk:block" />
-            <div id="goal-card-2" className={`${cell} desk:top-[148px] desk:z-2`}>
+            <div id="goal-card-2" className={`${cell} top-[84px] desk:top-[148px] desk:z-2`}>
               <StackShrink nextId="goal-card-3">
                 <DayCard />
               </StackShrink>
             </div>
             <div className="hidden h-[calc(10vh+22px)] desk:block" />
-            <div id="goal-card-3" className={`${cell} desk:top-[170px] desk:z-3`}>
+            <div id="goal-card-3" className={`${cell} top-[92px] desk:top-[170px] desk:z-3`}>
               <CoversCard />
             </div>
             <div className="hidden h-[26vh] desk:block" />

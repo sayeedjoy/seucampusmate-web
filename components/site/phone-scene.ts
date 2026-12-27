@@ -1,38 +1,13 @@
-import {
-  Color,
-  DataTexture,
-  DirectionalLight,
-  Euler,
-  NeutralToneMapping,
-  PerspectiveCamera,
-  PMREMGenerator,
-  Quaternion,
-  Scene,
-  ShaderMaterial,
-  SRGBColorSpace,
-  TextureLoader,
-  Vector3,
-  WebGLRenderer,
-  type Texture,
-} from 'three';
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { Color, Euler, Quaternion, Vector3 } from 'three';
 import Lenis from 'lenis';
-import {
-  createPhoneMaker,
-  PHONE_HEIGHT,
-  PIXEL_FINISHES,
-  type PixelFinish,
-  type Phone,
-} from './pixel-model';
+import { PHONE_HEIGHT, PIXEL_FINISHES, type PixelFinish } from './pixel-model';
+import { clamp, createPhoneStudio, ease, lerp, rad, smooth, type ScreenName } from './phone-studio';
 
 /**
  * One phone follows the home page: it moves between sections, changes screen and finish,
  * turns into a ring of six in the Ring section, and returns for the closing call to action.
  * Section positions are read by element id (see SECTION_IDS), so those ids are load-bearing.
  */
-
-const SCREENS = ['home', 'bus', 'academics', 'calendar', 'cover', 'notices'] as const;
-type ScreenName = (typeof SCREENS)[number];
 
 /** Accents the widgets around the phone take from it, as --acc / --acc2. */
 const ACCENTS: Record<PixelFinish, { acc: string; ink: string }> = {
@@ -41,15 +16,6 @@ const ACCENTS: Record<PixelFinish, { acc: string; ink: string }> = {
   olive: { acc: '#8C9178', ink: '#565B41' },
   canyon: { acc: '#E2705C', ink: '#A63C2A' },
 };
-
-const RING: Array<[PixelFinish, ScreenName]> = [
-  ['obsidian', 'home'],
-  ['canyon', 'bus'],
-  ['fog', 'academics'],
-  ['olive', 'calendar'],
-  ['canyon', 'cover'],
-  ['fog', 'notices'],
-];
 
 const SECTION_IDS = [
   'hero',
@@ -72,26 +38,6 @@ type SectionId = (typeof SECTION_IDS)[number];
 
 const MAX_SPAN = 1440;
 
-const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
-const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-const smooth = (a: number, b: number, x: number) => {
-  const t = clamp((x - a) / (b - a));
-  return t * t * (3 - 2 * t);
-};
-const rad = (d: number) => (d * Math.PI) / 180;
-
-const VERTEX = `varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
-// cross-fade between two screens with a slight zoom, plus a soft sheen that follows the turn
-const FRAGMENT = `uniform sampler2D a,b;uniform float m,sh;varying vec2 vUv;
-void main(){float e=m*m*(3.-2.*m);
-vec2 ua=(vUv-.5)*(1.-e*.06)+.5;vec2 ub=(vUv-.5)*(1.+(1.-e)*.06)+.5;
-vec3 c=mix(texture2D(a,ua).rgb,texture2D(b,ub).rgb,e);
-float g=1.-abs(vUv.x*.7+vUv.y*.7-sh)*2.6;c+=clamp(g,0.,1.)*.045;
-gl_FragColor=vec4(c,1.);
-#include <colorspace_fragment>
-}`;
-
 type Pose = { x: number; y: number; s: number; rx: number; ry: number; rz: number };
 type Key = {
   at: number;
@@ -102,8 +48,6 @@ type Key = {
 };
 const AXES = ['x', 'y', 's', 'rx', 'ry', 'rz'] as const;
 
-type Device = Phone & { screen: ShaderMaterial };
-
 export async function startPhoneScene(
   canvas: HTMLCanvasElement,
   signal: AbortSignal,
@@ -112,81 +56,13 @@ export async function startPhoneScene(
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const onAbort = (fn: () => void) => signal.addEventListener('abort', fn, { once: true });
 
-  const renderer = new WebGLRenderer({
-    canvas,
-    antialias: true,
-    alpha: true,
-    powerPreference: 'high-performance',
-  });
   // resolution adapts to the device: starts at max and steps down when frames run slow
   const ratioMax = Math.min(window.devicePixelRatio || 1, window.innerWidth > 1800 ? 1.25 : 1.5);
   const ratioMin = Math.max(0.75, ratioMax * 0.67);
   let ratio = ratioMax;
-  renderer.setPixelRatio(ratio);
-  renderer.toneMapping = NeutralToneMapping;
-  renderer.toneMappingExposure = 1.04;
-  renderer.outputColorSpace = SRGBColorSpace;
-
-  const scene = new Scene();
-  const camera = new PerspectiveCamera(24, 1, 0.01, 30);
-  camera.position.set(0, 0, 1.6);
-  /** World height of the viewport, so poses can be written as fractions of it. */
-  const H = 2 * 1.6 * Math.tan(rad(12));
-  const pmrem = new PMREMGenerator(renderer);
-  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.environmentIntensity = 0.95;
-  const key = new DirectionalLight(0xffffff, 1.5);
-  key.position.set(1.2, 2, 2.4);
-  const rim = new DirectionalLight(0xffffff, 1.1);
-  rim.position.set(-2, 0.6, -1.4);
-  scene.add(key, rim);
-  onAbort(() => {
-    pmrem.dispose();
-    renderer.dispose();
-  });
-
-  /* ---------- assets ---------- */
-  const blank = new DataTexture(new Uint8Array([244, 246, 245, 255]), 1, 1);
-  blank.needsUpdate = true;
-  const loader = new TextureLoader();
-  const loadScreen = async (name: ScreenName): Promise<[ScreenName, Texture]> => {
-    const t = await loader.loadAsync(`/brand/screens/${name}.webp`).catch(() => blank);
-    t.colorSpace = SRGBColorSpace;
-    t.anisotropy = renderer.capabilities.getMaxAnisotropy();
-    renderer.initTexture(t); // upload now, not on the frame the screen first appears
-    return [name, t];
-  };
-  const loaded = await Promise.all(SCREENS.map(loadScreen));
-  if (signal.aborted) return;
-  const textures = Object.fromEntries(loaded) as Record<ScreenName, Texture>;
-
-  const makePhone = createPhoneMaker();
-  const makeDevice = (name: ScreenName): Device => {
-    const t = textures[name];
-    const screen = new ShaderMaterial({
-      uniforms: { a: { value: t }, b: { value: t }, m: { value: 0 }, sh: { value: 0.5 } },
-      vertexShader: VERTEX,
-      fragmentShader: FRAGMENT,
-      toneMapped: false,
-    });
-    return { ...makePhone(screen), screen };
-  };
-  const paintFinish = (d: Device, f: PixelFinish) => {
-    const { back, frame, polish } = PIXEL_FINISHES[f];
-    d.paint(new Color(back), new Color(frame), polish);
-  };
-
-  const main = makeDevice('home');
-  paintFinish(main, 'obsidian');
-  scene.add(main.root);
-  const ring = RING.map(([finish, screen]) => {
-    const d = makeDevice(screen);
-    paintFinish(d, finish);
-    scene.add(d.root);
-    return d;
-  });
-  renderer.compile(scene, camera);
-  ring.forEach((d) => (d.root.visible = false));
+  const studio = await createPhoneStudio(canvas, signal, ratio);
+  if (!studio) return;
+  const { renderer, scene, camera, H, textures, main, ring } = studio;
 
   /* ---------- scroll keyframes ---------- */
   let keys: Key[] = [];

@@ -60,15 +60,27 @@ export function Hero() {
           </p>
         </Reveal>
         <Reveal delay={0.15}>
-          <div id="hero-btns" className="flex flex-col items-center gap-3 tab:flex-row">
-            <PlayButton tone="dark" />
-            <PillLink href="#features" tone="light" className="h-14 pl-6">
+          <div
+            id="hero-btns"
+            className="flex flex-wrap items-center justify-center gap-2 tab:gap-3"
+          >
+            <PlayButton tone="dark" className="max-tab:pr-4 max-tab:pl-3.5" />
+            <PillLink
+              href="#features"
+              tone="light"
+              className="h-14 whitespace-nowrap pl-6 max-tab:pl-4 max-[24rem]:px-4 max-[24rem]:[&>span:last-child]:hidden"
+            >
               Explore features
             </PillLink>
           </div>
         </Reveal>
-        <Reveal delay={0.2} className="mt-5 hidden h-[400px] overflow-hidden flat:block">
-          <PhoneFrame name="home" priority />
+        <Reveal delay={0.2} className="relative mt-5 hidden w-full justify-center pb-12 flat:flex">
+          <PhoneFrame name="home" priority className="pocket:opacity-0" />
+          {/* taller than the phone, so it is never cut when it tilts */}
+          <div
+            data-pocket="hero"
+            className="pointer-events-none absolute inset-x-0 -top-16 -bottom-6"
+          />
         </Reveal>
       </div>
     </section>

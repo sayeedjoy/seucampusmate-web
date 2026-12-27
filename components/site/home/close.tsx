@@ -33,7 +33,7 @@ export function OnTheWeb() {
 
 const FACTS = ['No subscription', 'Core tools free', 'Rated 4.9'];
 
-/** The 3D phone lands in the lower half; the footer's rounded top overlaps the last 40px. */
+/** The phone lands in the lower half, cropped by the section; the footer's rounded top overlaps the last 40px. */
 export function Cta() {
   return (
     <section id="cta" className="relative -mb-10 overflow-clip bg-[#061512] desk:h-[990px]">
@@ -57,8 +57,12 @@ export function Cta() {
             ))}
           </ul>
         </Reveal>
-        <div className="mt-6 hidden h-[400px] overflow-hidden flat:block">
-          <PhoneFrame name="home" />
+        <div className="relative mt-6 hidden h-[400px] w-full justify-center flat:flex">
+          <PhoneFrame name="home" className="self-start pocket:opacity-0" />
+          <div
+            data-pocket="cta"
+            className="pointer-events-none absolute inset-x-0 -top-16 bottom-0"
+          />
         </div>
       </div>
     </section>

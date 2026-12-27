@@ -14,6 +14,15 @@
   }
 }
 
+/* Narrow screens once their own 3D phone is drawing (see pocket-scene.ts). */
+@custom-variant pocket {
+  @media (width < 75rem) {
+    .pocket-3d & {
+      @slot;
+    }
+  }
+}
+
 /* Marketing site: fixed brand colours that do not follow the theme, and its two layout steps. */
 @theme {
   --color-ink: #0b1f1b;

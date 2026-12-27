@@ -1,5 +1,5 @@
 import { Reveal } from '../reveal';
-import { MovesTrack } from '../scroll';
+import { MovesTrack, PhoneTurn } from '../scroll';
 import { h2, PhoneFrame, wrap } from '../ui';
 import { MoveAttendance, MoveCgpa, MoveCovers, MoveNotices } from '../widgets/moves';
 
@@ -13,7 +13,9 @@ export function Moves() {
           <h2 className={`${h2} max-w-[420px]`}>One app for every campus day.</h2>
         </Reveal>
         <div className="hidden px-4 tab:px-7 flat:block tab:hidden!">
-          <PhoneFrame name="notices" />
+          <PhoneTurn from={-1}>
+            <PhoneFrame name="notices" />
+          </PhoneTurn>
         </div>
         <MovesTrack className="grid gap-4 px-4 tab:grid-cols-2 tab:px-7 desk:flex desk:w-max desk:gap-6 desk:px-0">
           <div className={cell}>
