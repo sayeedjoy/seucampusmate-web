@@ -233,6 +233,31 @@
     @apply hidden!;}
 }
 
+/* Hero immediate CSS entrance (avoids opacity:0 blocking LCP before hydration) */
+@keyframes hero-rise {
+  from {
+    opacity: 0.01;
+    transform: translate3d(0, var(--hero-y, 40px), 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.hero-rise {
+  animation: hero-rise var(--hero-dur, 1.1s) cubic-bezier(0.2, 0.7, 0.2, 1) var(--hero-delay, 0s)
+    both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-rise {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+}
+
 /* Marquee keyframes (global so animation runs) */
 @keyframes marquee {
   from {

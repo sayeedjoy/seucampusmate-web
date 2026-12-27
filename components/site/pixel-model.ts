@@ -8,7 +8,6 @@ import {
   Mesh,
   MeshBasicMaterial,
   MeshPhongMaterial,
-  MeshPhysicalMaterial,
   MeshStandardMaterial,
   Shape,
   ShapeGeometry,
@@ -68,14 +67,14 @@ function slab(w: number, h: number, r: number, from: number, to: number, soft: n
     depth: to - from - soft * 2,
     bevelSize: soft,
     bevelThickness: soft,
-    bevelSegments: 4,
-    curveSegments: 28,
+    bevelSegments: 2,
+    curveSegments: 16,
   });
   return g.translate(0, 0, from + soft);
 }
 
 const disc = (r: number, x: number, y: number, z: number, back = false) => {
-  const g = new CircleGeometry(r, 40);
+  const g = new CircleGeometry(r, 24);
   if (back) g.rotateY(Math.PI);
   return g.translate(x, y, z);
 };
@@ -92,7 +91,7 @@ function button(top: number, length: number) {
 }
 
 function screenGeometry() {
-  const g = new ShapeGeometry(rounded(SCREEN.w, SCREEN.h, SCREEN.r), 28);
+  const g = new ShapeGeometry(rounded(SCREEN.w, SCREEN.h, SCREEN.r), 16);
   const p = g.attributes.position;
   const uv: number[] = [];
   for (let i = 0; i < p.count; i++) uv.push(p.getX(i) / SCREEN.w + 0.5, p.getY(i) / SCREEN.h + 0.5);
@@ -153,7 +152,7 @@ export function createPhoneMaker() {
     const metal = new MeshStandardMaterial({ metalness: 0.82, roughness: 0.3 });
     const antenna = new MeshStandardMaterial({ metalness: 0.2, roughness: 0.55 });
     // dimmed so that, under the scene's lights, the back reads as its swatch
-    const back = new MeshPhysicalMaterial({ roughness: 0.5, specularIntensity: 0.3 });
+    const back = new MeshStandardMaterial({ roughness: 0.5, metalness: 0.05 });
     const materials: Record<keyof typeof geo, Material> = {
       ...fixed,
       metal,

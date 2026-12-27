@@ -1,6 +1,5 @@
 'use client';
 
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Cancel01Icon, Menu01Icon } from '@hugeicons/core-free-icons';
 import { HugeiconsIcon } from '@hugeicons/react';
 import Link from 'next/link';
@@ -41,7 +40,6 @@ function useHidden() {
 export function Header() {
   const pathname = usePathname();
   const { setTheme } = useTheme();
-  const reduce = useReducedMotion();
   const scrolledAway = useHidden();
   const [open, setOpen] = useState(false);
   const [menu, setMenu] = useState('');
@@ -111,44 +109,38 @@ export function Header() {
           </button>
         </div>
       </div>
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            id="mobile-menu"
-            role="navigation"
-            aria-label="Main"
-            initial={{ opacity: 0, y: -12, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -12, scale: 0.98 }}
-            transition={reduce ? { duration: 0 } : { type: 'spring', duration: 0.45, bounce: 0.1 }}
-            className="pointer-events-auto mx-auto mt-2 flex max-w-[1148px] origin-top flex-col gap-1 rounded-3xl border border-hair bg-white p-2.5 text-ink shadow-[0_20px_50px_-20px_rgba(0,0,0,.25)] desk:hidden dark:border-white/10 dark:bg-[#161C1A] dark:text-white"
-          >
-            {siteConfig.navLinks.map((link) => (
-              <Fragment key={link.href}>
-                <Link
-                  href={link.href}
-                  onClick={() => setOpen(false)}
-                  aria-current={pathname === link.href ? 'page' : undefined}
-                  className="flex h-12 items-center rounded-2xl px-4 text-[17px] font-medium tracking-[-0.015em] outline-offset-0 focus-visible:outline-2 focus-visible:outline-mint aria-[current=page]:bg-ink/6 dark:aria-[current=page]:bg-white/10"
-                >
-                  {link.label}
-                </Link>
-                {link.label === 'Features' && (
-                  <div className="mb-1 grid grid-cols-2 gap-2">
-                    <FeatureTiles onPick={() => setOpen(false)} />
-                  </div>
-                )}
-              </Fragment>
-            ))}
-            <div className="mt-1 flex items-center justify-between gap-3 border-t border-hair px-2 pt-3 dark:border-white/10">
-              <GitHubStars repo={GITHUB_REPO} />
-              <PillLink href={siteConfig.playStoreUrl} size="sm">
-                Get the app
-              </PillLink>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {open && (
+        <div
+          id="mobile-menu"
+          role="navigation"
+          aria-label="Main"
+          className="pointer-events-auto mx-auto mt-2 flex max-w-[1148px] origin-top flex-col gap-1 rounded-3xl border border-hair bg-white p-2.5 text-ink shadow-[0_20px_50px_-20px_rgba(0,0,0,.25)] animate-in fade-in slide-in-from-top-3 zoom-in-[0.98] duration-200 desk:hidden dark:border-white/10 dark:bg-[#161C1A] dark:text-white motion-reduce:animate-none"
+        >
+          {siteConfig.navLinks.map((link) => (
+            <Fragment key={link.href}>
+              <Link
+                href={link.href}
+                onClick={() => setOpen(false)}
+                aria-current={pathname === link.href ? 'page' : undefined}
+                className="flex h-12 items-center rounded-2xl px-4 text-[17px] font-medium tracking-[-0.015em] outline-offset-0 focus-visible:outline-2 focus-visible:outline-mint aria-[current=page]:bg-ink/6 dark:aria-[current=page]:bg-white/10"
+              >
+                {link.label}
+              </Link>
+              {link.label === 'Features' && (
+                <div className="mb-1 grid grid-cols-2 gap-2">
+                  <FeatureTiles onPick={() => setOpen(false)} />
+                </div>
+              )}
+            </Fragment>
+          ))}
+          <div className="mt-1 flex items-center justify-between gap-3 border-t border-hair px-2 pt-3 dark:border-white/10">
+            <GitHubStars repo={GITHUB_REPO} />
+            <PillLink href={siteConfig.playStoreUrl} size="sm">
+              Get the app
+            </PillLink>
+          </div>
+        </div>
+      )}
     </header>
   );
 }

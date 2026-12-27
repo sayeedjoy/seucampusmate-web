@@ -29,9 +29,11 @@ export function DotField({ className }: { className?: string }) {
       glow = 0,
       glowTo = 0,
       raf = 0,
-      visible = false;
+      visible = false,
+      needsResize = true;
 
     const draw = () => {
+      if (!W || !H) return;
       ctx.clearRect(0, 0, W, H);
       for (let y = ((H % GAP) + GAP) / 2; y < H; y += GAP) {
         for (let x = ((W % GAP) + GAP) / 2; x < W; x += GAP) {
@@ -48,11 +50,24 @@ export function DotField({ className }: { className?: string }) {
         }
       }
     };
+    const syncSizeAndDraw = () => {
+      if (!visible) return;
+      if (needsResize) {
+        needsResize = false;
+        const d = Math.min(window.devicePixelRatio || 1, 2);
+        W = c.clientWidth;
+        H = c.clientHeight;
+        c.width = W * d;
+        c.height = H * d;
+        ctx.setTransform(d, 0, 0, d, 0, 0);
+      }
+      draw();
+    };
     const tick = () => {
       sx += (mx - sx) * 0.2;
       sy += (my - sy) * 0.2;
       glow += (glowTo - glow) * 0.1;
-      draw();
+      syncSizeAndDraw();
       const busy = Math.abs(glowTo - glow) > 0.005 || Math.abs(mx - sx) + Math.abs(my - sy) > 0.5;
       raf = busy && visible ? requestAnimationFrame(tick) : 0;
     };
@@ -83,16 +98,17 @@ export function DotField({ className }: { className?: string }) {
         { passive: true, signal: stop.signal },
       );
     }
-    const io = new IntersectionObserver(([e]) => (visible = e.isIntersecting));
+    const io = new IntersectionObserver(
+      ([e]) => {
+        visible = e.isIntersecting;
+        if (visible) wake();
+      },
+      { rootMargin: '200px 0px' },
+    );
     io.observe(c);
     const ro = new ResizeObserver(() => {
-      const d = Math.min(window.devicePixelRatio || 1, 2);
-      W = c.clientWidth;
-      H = c.clientHeight;
-      c.width = W * d;
-      c.height = H * d;
-      ctx.setTransform(d, 0, 0, d, 0, 0);
-      draw();
+      needsResize = true;
+      if (visible) wake();
     });
     ro.observe(c);
     return () => {

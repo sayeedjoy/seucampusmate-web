@@ -32,17 +32,21 @@ export function PhoneStage() {
         run.abort();
         root.classList.remove('pocket-3d');
       };
+      let started = false;
       const load = () => {
-        if (run.signal.aborted) return;
+        if (started || run.signal.aborted) return;
+        started = true;
         import('./pocket-scene')
           .then((m) => m.startPocketScene(run.signal, () => root.classList.add('pocket-3d'), lost))
           .catch(() => {
             if (!run.signal.aborted) lost();
           });
       };
-      // the flat phone is already showing, so let the page finish loading first
-      if (document.readyState === 'complete') load();
-      else window.addEventListener('load', load, { once: true, signal: run.signal });
+      // The flat phone is already painted; upgrade to 3D on first interaction so initial load stays responsive.
+      const onInteract = () => load();
+      for (const evt of ['scroll', 'pointerdown', 'touchstart', 'keydown'] as const) {
+        window.addEventListener(evt, onInteract, { once: true, passive: true, signal: run.signal });
+      }
     };
     const sync = () => {
       if (wide.matches) stopPocket();
@@ -51,17 +55,32 @@ export function PhoneStage() {
         stop?.abort();
         stop = null;
         setReady(false);
+        root.classList.remove('stage-3d');
         return;
       }
       if (stop || !canvas.current) return;
       const run = (stop = new AbortController());
-      import('./phone-scene')
-        .then((m) => m.startPhoneScene(canvas.current!, run.signal, () => setReady(true)))
-        .catch(() => {
-          if (run.signal.aborted) return;
-          root.classList.add('no-3d');
-          window.dispatchEvent(new Event('resize')); // the ring section re-measures for flat phones
-        });
+      let started = false;
+      const boot = () => {
+        if (started || run.signal.aborted || !canvas.current) return;
+        started = true;
+        import('./phone-scene')
+          .then((m) =>
+            m.startPhoneScene(canvas.current!, run.signal, () => {
+              setReady(true);
+              root.classList.add('stage-3d');
+            }),
+          )
+          .catch(() => {
+            if (run.signal.aborted) return;
+            root.classList.add('no-3d');
+            window.dispatchEvent(new Event('resize')); // the ring section re-measures for flat phones
+          });
+      };
+      // The flat hero phone is already painted; upgrade to the interactive 3D scene on first interaction.
+      for (const evt of ['pointermove', 'scroll', 'wheel', 'pointerdown', 'keydown', 'touchstart'] as const) {
+        window.addEventListener(evt, boot, { once: true, passive: true, signal: run.signal });
+      }
     };
     sync();
     wide.addEventListener('change', sync);
@@ -75,7 +94,7 @@ export function PhoneStage() {
       still.removeEventListener('change', onStill);
       stop?.abort();
       stopPocket();
-      root.classList.remove('no-3d');
+      root.classList.remove('no-3d', 'stage-3d');
     };
   }, []);
 
