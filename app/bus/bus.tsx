@@ -1,175 +1,109 @@
-"use client";
+'use client';
 
-import { useState } from "react";
-import { ChevronDown, Bus } from "lucide-react";
-import {
-    Map,
-    MapControls,
-    MapRoute,
-    MapMarker,
-    MarkerContent,
-    MarkerPopup,
-    MarkerTooltip,
-} from "@/components/ui/map";
-import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { cn } from "@/lib/utils";
-import { busRoutes } from "./data";
-import type { BusRoute } from "./types";
+import { useRef, useState } from 'react';
+import { focus, panel, panelTitle, press, rise } from '@/components/tools/kit';
+import type { MapRef } from '@/components/ui/map';
+import { cn } from '@/lib/utils';
+import { busRoutes } from './data';
+import { RouteMap, routeBounds, ROUTE_PADDING } from './route-map';
+import { StopList } from './stop-list';
+import type { BusRoute, BusStop } from './types';
 
-const BusRouteMap = () => {
-    const [selectedRoute, setSelectedRoute] = useState<BusRoute>(busRoutes[0]);
+const STOP_ZOOM = 14.5;
 
-    const routeCoordinates: [number, number][] = selectedRoute.stops.map(
-        (stop) => [stop.lng, stop.lat]
-    );
+/** Before the map style arrives there are no frames to animate, so the camera has to jump. */
+const moveMs = (map: MapRef) => (map.getStyle() ? 300 : 0);
 
-    // Calculate center of the route
-    const centerLat =
-        selectedRoute.stops.reduce((sum, stop) => sum + stop.lat, 0) /
-        selectedRoute.stops.length;
-    const centerLng =
-        selectedRoute.stops.reduce((sum, stop) => sum + stop.lng, 0) /
-        selectedRoute.stops.length;
+export default function BusRouteMap() {
+  const [route, setRoute] = useState(busRoutes[0]);
+  const [stop, setStop] = useState<BusStop | null>(null);
+  const map = useRef<MapRef>(null);
+  const frame = useRef<HTMLDivElement>(null);
 
-    const handleRouteSelect = (route: BusRoute) => {
-        setSelectedRoute(route);
-    };
+  const showRoute = (next: BusRoute) => {
+    setRoute(next);
+    setStop(null);
+    map.current?.fitBounds(routeBounds(next), {
+      padding: ROUTE_PADDING,
+      duration: moveMs(map.current),
+    });
+  };
 
-    return (
-        <div className="flex flex-col gap-6">
-            {/* Route Selector Dropdown */}
-            <div className="flex items-center gap-3">
-                <DropdownMenu>
-                    <DropdownMenuTrigger
-                        className={cn(
-                            "flex items-center gap-2 px-4 py-2.5 rounded-lg",
-                            "bg-white border border-neutral-200 shadow-sm",
-                            "text-sm font-medium text-neutral-900",
-                            "hover:bg-neutral-50 transition-colors",
-                            "focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
-                        )}
-                        aria-label="Select bus route"
-                    >
-                        <Bus className="w-4 h-4 text-neutral-500" />
-                        <span
-                            className="w-3 h-3 rounded-full shrink-0"
-                            style={{ backgroundColor: selectedRoute.color }}
-                        />
-                        <span className="truncate max-w-[200px] sm:max-w-[300px]">
-                            {selectedRoute.name}
-                        </span>
-                        <ChevronDown className="w-4 h-4 text-neutral-400" />
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="start" className="w-[280px] sm:w-[320px] bg-white border-neutral-200 shadow-lg">
-                        {busRoutes.map((route) => (
-                            <DropdownMenuItem
-                                key={route.id}
-                                onClick={() => handleRouteSelect(route)}
-                                className={cn(
-                                    "flex items-center gap-2 cursor-pointer",
-                                    selectedRoute.id === route.id && "bg-neutral-100"
-                                )}
-                            >
-                                <span
-                                    className="w-3 h-3 rounded-full shrink-0"
-                                    style={{ backgroundColor: route.color }}
-                                />
-                                <span className="truncate">{route.name}</span>
-                            </DropdownMenuItem>
-                        ))}
-                    </DropdownMenuContent>
-                </DropdownMenu>
-                <span className="text-sm text-neutral-500">
-                    {selectedRoute.stops.length} stops
-                </span>
-            </div>
+  const showStop = (next: BusStop) => {
+    setStop(next);
+    map.current?.easeTo({
+      center: [next.lng, next.lat],
+      zoom: Math.max(map.current.getZoom(), STOP_ZOOM),
+      duration: moveMs(map.current),
+    });
+  };
 
-            {/* Map Container */}
-            <div className="w-full h-[400px] sm:h-[500px] md:h-[600px] rounded-xl overflow-hidden border border-neutral-200 shadow-sm">
-                <Map key={selectedRoute.id} center={[centerLng, centerLat]} zoom={12}>
-                    <MapControls position="bottom-right" showZoom showLocate />
+  const showStopFromList = (next: BusStop) => {
+    showStop(next);
+    // Below the `desk` breakpoint the map sits above the list and may have scrolled away.
+    const stacked = window.matchMedia('(width < 75rem)').matches;
+    if (stacked && frame.current && frame.current.getBoundingClientRect().top < 0) {
+      const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      frame.current.scrollIntoView({ behavior: still ? 'auto' : 'smooth' });
+    }
+  };
 
-                    {/* Route Line */}
-                    <MapRoute
-                        coordinates={routeCoordinates}
-                        color={selectedRoute.color}
-                        width={4}
-                        opacity={0.9}
-                    />
+  return (
+    <div className={rise}>
+      <div
+        role="group"
+        aria-label="Bus route"
+        className="grid grid-cols-2 gap-2 tab:grid-cols-4 tab:gap-2.5"
+      >
+        {busRoutes.map((r) => (
+          <button
+            key={r.id}
+            type="button"
+            aria-pressed={r.id === route.id}
+            onClick={() => showRoute(r)}
+            className={cn(
+              'flex min-h-13 cursor-pointer items-center gap-2.5 rounded-full px-4 py-1.5 text-left text-[15px] font-medium leading-tight sm:px-5',
+              r.id === route.id
+                ? 'bg-primary text-primary-foreground'
+                : 'bg-muted hover:bg-accent dark:bg-card dark:hover:bg-accent',
+              press,
+              focus,
+            )}
+          >
+            <span className="sr-only">Route</span>
+            <span className="shrink-0 tabular-nums opacity-75">{r.id}</span>
+            {r.from}
+          </button>
+        ))}
+      </div>
 
-                    {/* Bus Stop Markers */}
-                    {selectedRoute.stops.map((stop) => (
-                        <MapMarker
-                            key={stop.id}
-                            longitude={stop.lng}
-                            latitude={stop.lat}
-                        >
-                            <MarkerContent>
-                                <div
-                                    className={cn(
-                                        "flex items-center justify-center",
-                                        "w-7 h-7 rounded-full",
-                                        "bg-white border-2 shadow-md",
-                                        "text-xs font-bold"
-                                    )}
-                                    style={{ borderColor: selectedRoute.color, color: selectedRoute.color }}
-                                >
-                                    {stop.id}
-                                </div>
-                            </MarkerContent>
-                            <MarkerTooltip className="bg-white">
-                                <span className="text-sm font-medium text-neutral-900">{stop.name}</span>
-                            </MarkerTooltip>
-                            <MarkerPopup closeButton>
-                                <div className="p-2 min-w-[180px]">
-                                    <div className="flex items-center gap-2 mb-2">
-                                        <span
-                                            className="flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold text-white"
-                                            style={{ backgroundColor: selectedRoute.color }}
-                                        >
-                                            {stop.id}
-                                        </span>
-                                        <span className="text-sm font-semibold text-neutral-900">
-                                            Stop {stop.id}
-                                        </span>
-                                    </div>
-                                    <p className="text-sm text-neutral-700">{stop.name}</p>
-                                    <p className="text-xs text-neutral-500 mt-1">
-                                        {stop.lat.toFixed(4)}, {stop.lng.toFixed(4)}
-                                    </p>
-                                </div>
-                            </MarkerPopup>
-                        </MapMarker>
-                    ))}
-                </Map>
-            </div>
-
-            {/* Stops List */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                {selectedRoute.stops.map((stop) => (
-                    <div
-                        key={stop.id}
-                        className="flex items-center gap-3 p-3 rounded-lg border border-neutral-200 bg-white hover:bg-neutral-50 transition-colors"
-                    >
-                        <span
-                            className="flex items-center justify-center w-8 h-8 rounded-full text-sm font-bold text-white shrink-0"
-                            style={{ backgroundColor: selectedRoute.color }}
-                        >
-                            {stop.id}
-                        </span>
-                        <span className="text-sm text-neutral-800 font-medium">
-                            {stop.name}
-                        </span>
-                    </div>
-                ))}
-            </div>
+      <div className="mt-4 grid gap-4 desk:h-[660px] desk:grid-cols-[minmax(0,1fr)_392px]">
+        <div ref={frame} className="h-[360px] scroll-mt-24 tab:h-[460px] desk:h-auto">
+          <RouteMap
+            ref={map}
+            route={route}
+            stop={stop}
+            onStop={showStop}
+            onWholeRoute={() => showRoute(route)}
+          />
         </div>
-    );
-};
 
-export default BusRouteMap;
+        <section
+          aria-labelledby="route-title"
+          className={cn(panel, 'flex min-h-0 flex-col px-2 pb-2 sm:px-3 sm:pb-3')}
+        >
+          <div className="px-3" aria-live="polite">
+            <h2 id="route-title" className={panelTitle}>
+              {route.from} to SEU
+            </h2>
+            <p className="mt-0.5 text-sm text-muted-foreground">{route.stops.length} stops</p>
+          </div>
+          <StopList stops={route.stops} selected={stop} onSelect={showStopFromList} />
+        </section>
+      </div>
+      <p className="mt-3 text-sm text-muted-foreground">
+        The line joins the stops in order. The bus follows the roads between them.
+      </p>
+    </div>
+  );
+}
