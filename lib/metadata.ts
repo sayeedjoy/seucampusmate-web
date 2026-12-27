@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { siteConfig } from '@/site.config';
 
 // Base metadata configuration
 export const baseMetadata: Metadata = {
@@ -19,7 +20,7 @@ export const baseMetadata: Metadata = {
         url: '/brand/og.jpg',
         width: 1200,
         height: 630,
-        alt: 'SEU CampusMate, the campus app for Southeast University',
+        alt: siteConfig.openGraph.imageAlt,
       },
     ],
   },

@@ -58,7 +58,7 @@ export const siteConfig = {
     defaultImage: "/brand/og.jpg",
     imageWidth: 1200,
     imageHeight: 630,
-    imageAlt: "SEU CampusMate, the campus app for Southeast University",
+    imageAlt: "SEU CampusMate: your whole campus, in one app. The app's home screen in front of the Southeast University building at night",
   },
 } as const;
 

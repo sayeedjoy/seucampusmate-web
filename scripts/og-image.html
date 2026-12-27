@@ -1,0 +1,61 @@
+<!doctype html>
+<!--
+  Source of public/brand/og.jpg (1200x630). To re-render, screenshot this file with headless Chrome:
+  chrome --headless=new --allow-file-access-from-files --hide-scrollbars --window-size=1200,630 \
+    --force-device-scale-factor=2 --screenshot=og.png file:///<repo>/scripts/og-image.html
+  then downscale to 1200x630 and save as JPEG.
+-->
+<meta charset="utf-8" />
+<style>
+  @font-face {
+    font-family: Geist;
+    src: url('../node_modules/geist/dist/fonts/geist-sans/Geist-Variable.woff2');
+    font-weight: 100 900;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    position: relative;
+    width: 1200px;
+    height: 630px;
+    overflow: hidden;
+    background: #06302a;
+    color: #fff;
+    font-family: Geist;
+    -webkit-font-smoothing: antialiased;
+  }
+  .art { position: absolute; left: -54px; top: 0; width: 1309px; height: 630px; }
+  .shade {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(520px 420px at 0% 0%, rgb(69 194 168 / 0.2), transparent),
+      linear-gradient(90deg, rgb(11 31 27 / 0.5) 0%, rgb(11 31 27 / 0.42) 52%, transparent 78%);
+  }
+  .copy {
+    position: absolute;
+    inset: 60px auto 60px 64px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .brand { display: flex; align-items: center; gap: 16px; font-size: 30px; font-weight: 600; letter-spacing: -0.03em; }
+  .brand img { width: 60px; height: 60px; border-radius: 28%; background: #fff; }
+  h1 { font-size: 92px; font-weight: 500; line-height: 0.99; letter-spacing: -0.05em; }
+  h1 span { color: #8fe6cf; }
+  p { font-size: 26px; line-height: 1.4; letter-spacing: -0.015em; color: #dff0eb; }
+  .phone {
+    position: absolute;
+    left: 594px;
+    top: 194px;
+    width: 306px;
+    filter: drop-shadow(0 30px 40px rgb(3 18 15 / 0.6)) drop-shadow(0 4px 10px rgb(3 18 15 / 0.4));
+  }
+</style>
+<img class="art" src="../public/brand/art/campus-seu.webp" />
+<div class="shade"></div>
+<img class="phone" src="../public/brand/pixel/home.webp" />
+<div class="copy">
+  <div class="brand"><img src="../public/brand/app-icon.png" />SEU CampusMate</div>
+  <h1>Your whole<br />campus, in<br /><span>one app</span></h1>
+  <p>Routine, CGPA, bus and notices<br />for Southeast University</p>
+</div>
