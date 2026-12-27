@@ -1,0 +1,431 @@
+/* The home page's feature grid. Everything nests under .cb so nothing leaks to other demos. */
+.cb {
+  --pad: 24px;
+  --tile: #eff6f3;
+  --settle: cubic-bezier(0.25, 0.8, 0.25, 1);
+  --travel: cubic-bezier(0.45, 0, 0.1, 1);
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: 'home' 'bus' 'cgpa' 'exam' 'fee';
+  grid-template-rows: 500px 300px 230px 290px 290px;
+
+  @media (min-width: 50.625rem) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas: 'home home' 'bus cgpa' 'exam fee';
+    grid-template-rows: 480px 300px 300px;
+  }
+
+  /* The heading shares the grid with the tall tile, so both start on one line */
+  @media (min-width: 75rem) {
+    height: min(700px, calc(100vh - 104px));
+    grid-template-columns: 292fr 120fr 292fr 392fr;
+    grid-template-areas: 'head head head home' 'bus bus cgpa home' 'exam fee fee home';
+    grid-template-rows: auto minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  & .cb-head {
+    display: none;
+
+    @media (min-width: 75rem) {
+      display: block;
+      grid-area: head;
+      padding: 0 24px 20px 0;
+    }
+  }
+
+  & .cb-tile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: 28px;
+    background: var(--tile);
+  }
+
+  & .cb-home {
+    grid-area: home;
+    background: linear-gradient(165deg, #17826f 0%, #0e6b5c 42%, #08453b 100%);
+  }
+  & .cb-bus {
+    grid-area: bus;
+    background: #e3efea;
+  }
+  & .cb-cgpa {
+    grid-area: cgpa;
+    justify-content: space-between;
+    background: #0b1f1b;
+  }
+  & .cb-exam {
+    grid-area: exam;
+    background: #fdf1d8;
+  }
+  & .cb-fee {
+    grid-area: fee;
+  }
+
+  /* Tiles arrive from the side the phone went to */
+  @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+    & .cb-tile:not(.cb-home) {
+      opacity: 0;
+      transform: translate3d(0, 32px, 0);
+      transition:
+        opacity 0.5s ease,
+        transform 0.95s var(--settle);
+
+      @media (min-width: 75rem) {
+        transform: translate3d(72px, 0, 0);
+      }
+    }
+    & .cb-tile[data-shown] {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  & .cb-copy {
+    position: relative;
+    z-index: 1;
+    margin: 0;
+    padding: 22px var(--pad) 0;
+    font-size: 17px;
+    font-weight: 400;
+    line-height: 24px;
+    letter-spacing: -0.015em;
+    text-wrap: pretty;
+    color: #51645f;
+
+    & b {
+      font-weight: 600;
+      color: #0b1f1b;
+    }
+  }
+  & .cb-bus .cb-copy,
+  & .cb-fee .cb-copy {
+    max-width: 380px;
+  }
+
+  & .cb-picture {
+    flex: 1;
+    min-height: 0;
+  }
+  & .cb-stage .ss-stage {
+    overflow: hidden;
+    background: transparent;
+  }
+
+  /* ---- Home: the phone, cropped by the tile ---- */
+
+  & .cb-home .cb-copy {
+    max-width: 340px;
+    font-size: 20px;
+    line-height: 27px;
+    color: rgb(255 255 255 / 74%);
+
+    & b {
+      color: #fff;
+    }
+
+    /* Tablets: copy in one corner, the phone hung from the other */
+    @media (min-width: 50.625rem) and (max-width: 74.99rem) {
+      margin-top: auto;
+      padding-bottom: 28px;
+      font-size: 28px;
+      line-height: 35px;
+    }
+  }
+  & .cb-phone {
+    position: absolute;
+    top: 118px;
+    left: 50%;
+    width: 280px;
+    aspect-ratio: 71.9 / 152.7;
+    translate: -50% 0;
+
+    @media (min-width: 50.625rem) {
+      top: 40px;
+      right: 64px;
+      left: auto;
+      width: 300px;
+      translate: none;
+    }
+    @media (min-width: 75rem) {
+      top: 122px;
+      right: auto;
+      left: 50%;
+      width: 316px;
+      translate: -50% 0;
+    }
+  }
+
+  /* ---- Bus: the map runs under the copy to every edge ---- */
+
+  & .cb-bus .cb-picture {
+    position: absolute;
+    inset: 0;
+  }
+  & .cb-map {
+    position: absolute;
+    inset: 0;
+    fill: none;
+    stroke-linecap: round;
+    mask-image: linear-gradient(transparent 60px, #000 118px);
+  }
+  & .cb-lake {
+    fill: #c5e2ea;
+  }
+  & .cb-road {
+    stroke: #f6fbf9;
+    stroke-width: 9;
+  }
+  & .cb-line {
+    stroke: #0e6b5c;
+    stroke-width: 5;
+  }
+  & .cb-stop {
+    fill: #fff;
+    stroke: #0e6b5c;
+    stroke-width: 3;
+  }
+  & .cb-stop-name {
+    position: absolute;
+    translate: -50% 0;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 16px;
+    white-space: nowrap;
+    color: #28423b;
+  }
+  & .cb-bus-pin {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow:
+      0 0 0 1px rgb(11 31 27 / 6%),
+      0 8px 18px -6px rgb(11 31 27 / 35%);
+    offset-rotate: 0deg;
+    transition: offset-distance 2.2s var(--travel);
+
+    & img {
+      border-radius: 50%;
+    }
+  }
+  & .cb-eta {
+    position: absolute;
+    right: var(--pad);
+    bottom: 20px;
+    background: #fff;
+    box-shadow: 0 6px 16px -8px rgb(11 31 27 / 30%);
+  }
+
+  /* ---- CGPA: one figure on the one dark tile ---- */
+
+  & .cb-cgpa .cb-copy {
+    color: rgb(255 255 255 / 64%);
+
+    & b {
+      color: #fff;
+    }
+  }
+  & .cb-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
+    padding: 0 var(--pad) 22px;
+  }
+  & .cb-stat-number {
+    font-size: 76px;
+    font-weight: 600;
+    line-height: 0.95;
+    letter-spacing: -0.05em;
+    color: #8fe6cf;
+  }
+  & .cb-stat-label {
+    font-size: 15px;
+    line-height: 20px;
+    color: rgb(255 255 255 / 64%);
+  }
+
+  /* ---- Exams: three slips, the straightest on top with the words ---- */
+
+  & .cb-slips {
+    position: absolute;
+    top: calc(50% - 72px);
+    left: 50%;
+    width: 206px;
+    height: 130px;
+    translate: -50% 0;
+  }
+  & .cb-slip {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 16px;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow:
+      0 0 0 1px rgb(96 62 0 / 7%),
+      0 12px 24px -14px rgb(96 62 0 / 40%);
+    transition: transform 0.9s var(--settle);
+    will-change: transform;
+  }
+  & .cb-slip-2 {
+    background: #fffaf0;
+  }
+  & .cb-slip-3 {
+    background: #fff6e4;
+  }
+  & .cb-slips[data-on] .cb-slip-1 {
+    transform: rotate(-2deg);
+  }
+  & .cb-slips[data-on] .cb-slip-2 {
+    transform: translate(12px, -8px) rotate(5deg);
+  }
+  & .cb-slips[data-on] .cb-slip-3 {
+    transform: translate(-13px, -3px) rotate(-8deg);
+  }
+  & .cb-slip-kind {
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 16px;
+    color: #a15f00;
+  }
+  & .cb-slip-title {
+    margin-top: 4px;
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 22px;
+    letter-spacing: -0.02em;
+    color: #0b1f1b;
+  }
+  & .cb-slip-when {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid rgb(96 62 0 / 14%);
+    font-size: 13px;
+    line-height: 17px;
+    color: #28423b;
+  }
+
+  /* ---- Tuition: the card runs off the bottom ---- */
+
+  & .cb-fee-card {
+    position: absolute;
+    top: 18px;
+    right: var(--pad);
+    left: var(--pad);
+    height: 280px;
+    padding: 18px 20px;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow:
+      0 0 0 1px rgb(11 31 27 / 6%),
+      0 14px 30px -18px rgb(11 31 27 / 35%);
+  }
+  & .cb-fee-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  & .cb-fee-total {
+    font-size: 26px;
+    font-weight: 600;
+    line-height: 32px;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+    color: #0b1f1b;
+  }
+  & .cb-waiver {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 18px;
+    color: #28423b;
+  }
+  & .cb-parts {
+    display: flex;
+    gap: 4px;
+    height: 30px;
+    margin-top: 18px;
+  }
+  & .cb-part {
+    flex-basis: 0;
+    min-width: 0;
+    border-radius: 8px;
+    background: #0e6b5c;
+    transition:
+      flex-grow 0.9s 0.26s var(--settle),
+      margin 0.9s 0.26s var(--settle);
+  }
+  & .cb-part:nth-child(2) {
+    background: #45c2a8;
+  }
+  & .cb-part:nth-child(3) {
+    background: #eba314;
+  }
+  & .cb-part-saved {
+    background: #e8efec;
+  }
+  & .cb-legend {
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    justify-content: space-between;
+    margin-top: 16px;
+  }
+  & .cb-legend-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  & .cb-legend-name {
+    font-size: 13px;
+    line-height: 17px;
+    color: #51645f;
+  }
+  & .cb-legend-amount {
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 20px;
+    font-variant-numeric: tabular-nums;
+    color: #0b1f1b;
+  }
+
+  /* Short laptop windows: one line of copy per tile, and the pictures close up to fit */
+  @media (min-width: 75rem) and (max-height: 760px) {
+    & .cb-tile:not(.cb-home) .cb-copy {
+      padding-top: 18px;
+
+      & span {
+        display: none;
+      }
+    }
+    & .cb-slips {
+      top: calc(50% - 68px);
+      height: 122px;
+    }
+    & .cb-fee-card {
+      top: 12px;
+      padding-top: 12px;
+    }
+    & .cb-parts {
+      height: 20px;
+      margin-top: 10px;
+    }
+    & .cb-legend {
+      margin-top: 10px;
+    }
+  }
+}

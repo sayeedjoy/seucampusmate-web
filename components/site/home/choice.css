@@ -1,0 +1,30 @@
+/* One option of a <Choice>. Low specificity, so each use can restyle it. */
+:where(.pick) {
+  position: relative;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.16s cubic-bezier(0.23, 1, 0.32, 1);
+
+  & input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  &:active {
+    transform: scale(0.97);
+  }
+  &:has(:focus-visible) {
+    outline: 2px solid #0e6b5c;
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    &:active {
+      transform: none;
+    }
+  }
+}

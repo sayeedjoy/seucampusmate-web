@@ -1,0 +1,420 @@
+/* The three stacked cards beside the phone. Everything nests under .gc. */
+.gc {
+  --pad: 28px;
+  --out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ink: #0b1f1b;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 28px;
+  color: var(--ink);
+
+  @media (width < 50.625rem) {
+    --pad: 22px;
+  }
+
+  & .gc-copy {
+    max-width: 500px;
+    padding: 24px var(--pad) 0;
+    font-size: 18px;
+    font-weight: 400;
+    line-height: 25px;
+    letter-spacing: -0.015em;
+    text-wrap: pretty;
+
+    & b {
+      font-weight: 600;
+    }
+  }
+
+  /* ---- Deadlines ---- */
+
+  &.gc-dates {
+    background: #fbdf9d;
+
+    & .gc-copy span {
+      color: #6b4a00;
+    }
+  }
+  & .gc-left {
+    display: flex;
+    align-items: flex-end;
+    gap: 14px;
+    margin-top: 14px;
+    padding: 0 var(--pad);
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 24px;
+    letter-spacing: -0.02em;
+  }
+  & .gc-left-number {
+    margin-left: -4px;
+    font-size: clamp(84px, 12.5vh, 124px);
+    font-weight: 600;
+    line-height: 0.84;
+    letter-spacing: -0.055em;
+  }
+  & .gc-month {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    grid-template-rows: 28px repeat(5, minmax(0, 1fr));
+    flex: 1;
+    min-height: 0;
+    padding: 8px calc(var(--pad) - 10px) 16px;
+  }
+  & .gc-weekday {
+    align-self: center;
+    font-size: 13px;
+    text-align: center;
+    color: #7a5600;
+  }
+  & .gc-date {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    line-height: 20px;
+    transition: color 0.2s ease;
+
+    & b {
+      position: relative;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+    & small {
+      position: relative;
+      font-size: 11px;
+      line-height: 12px;
+      color: #7a5600;
+    }
+    &::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--ink);
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.9);
+      transition:
+        opacity 0.2s ease,
+        transform 0.2s var(--out);
+    }
+    /* days gone by are crossed off */
+    &::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: calc(50% - 13px);
+      width: 26px;
+      height: 2px;
+      border-radius: 1px;
+      background: #a97a1c;
+      clip-path: inset(0 100% 0 0);
+      transform: rotate(-24deg);
+      transition: clip-path 0.24s var(--out);
+    }
+    &[data-is='past'] {
+      color: #a97a1c;
+
+      &::after {
+        clip-path: inset(0);
+      }
+    }
+    &[data-is='today'] {
+      color: #fff;
+
+      &::before {
+        opacity: 1;
+        transform: translate(-50%, -50%);
+      }
+    }
+  }
+  /* finals week is one band */
+  & .gc-date[data-is='finals'] {
+    margin: 1px 0;
+    background: #b3372b;
+    color: #fff;
+
+    & small {
+      color: #fff;
+    }
+    &:nth-child(7n + 1) {
+      border-radius: 16px 0 0 16px;
+    }
+    &:nth-child(7n) {
+      border-radius: 0 16px 16px 0;
+    }
+  }
+
+  /* ---- Routine: one minute is --min tall, so class length is to scale ---- */
+
+  &.gc-day {
+    --min: clamp(0.94px, calc((56vh - 104px) / 372), 1.3px);
+    background: linear-gradient(170deg, #12796a, #0a5146);
+    color: #fff;
+
+    @media (width < 75rem) {
+      --min: 1.11px;
+    }
+    & .gc-copy span {
+      color: rgb(255 255 255 / 76%);
+    }
+  }
+  /* the day runs on past the card, so it fades rather than being sliced */
+  &.gc-day::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 56px;
+    background: linear-gradient(transparent, #0a5146);
+    pointer-events: none;
+  }
+  & .gc-timeline {
+    position: relative;
+    flex: none;
+    height: calc(360 * var(--min));
+    margin: 22px var(--pad) 0;
+  }
+  & .gc-hour,
+  & .gc-class,
+  & .gc-now-line,
+  & .gc-now {
+    position: absolute;
+    top: 0;
+    transform: translateY(calc(var(--from) * var(--min)));
+  }
+  & .gc-hour {
+    left: 0;
+    margin-top: -9px;
+    font-size: 13px;
+    line-height: 18px;
+    font-variant-numeric: tabular-nums;
+    color: rgb(255 255 255 / 70%);
+    transition: opacity 0.16s ease;
+
+    &[data-under] {
+      opacity: 0;
+    }
+  }
+  & .gc-class {
+    right: 0;
+    left: 66px;
+    height: calc(var(--span) * var(--min));
+    padding: 11px 16px;
+    border-radius: 16px;
+    background: rgb(255 255 255 / 13%);
+    transition:
+      background-color 0.24s ease,
+      color 0.24s ease,
+      opacity 0.24s ease;
+
+    & b {
+      display: block;
+      font-size: 17px;
+      font-weight: 600;
+      line-height: 22px;
+      letter-spacing: -0.015em;
+    }
+    & span {
+      font-size: 14px;
+      line-height: 19px;
+      opacity: 0.78;
+    }
+    /* the reminder drops in from just above */
+    & em {
+      position: absolute;
+      top: 11px;
+      right: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      height: 30px;
+      padding: 0 12px;
+      border-radius: 15px;
+      background: #ffd67a;
+      font-size: 14px;
+      font-style: normal;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+      visibility: hidden;
+      opacity: 0;
+      transform: translateY(-8px) scale(0.96);
+      transition:
+        visibility 0.16s,
+        opacity 0.16s ease,
+        transform 0.16s var(--out);
+    }
+    &[data-is='done'] {
+      opacity: 0.5;
+    }
+    &[data-is='next'],
+    &[data-is='live'] {
+      background: #fff;
+      color: var(--ink);
+
+      & em {
+        visibility: visible;
+        opacity: 1;
+        transform: none;
+        transition-duration: 0.26s;
+      }
+    }
+    &[data-is='live'] em {
+      background: #c9f0e4;
+    }
+
+    /* narrow cards: the reminder takes the place of the time */
+    @media (width < 50.625rem) {
+      left: 60px;
+      padding-inline: 14px;
+
+      & em {
+        inset: auto auto 9px 10px;
+      }
+      &:is([data-is='next'], [data-is='live']) span {
+        opacity: 0;
+      }
+    }
+  }
+  & .gc-now-line {
+    right: calc(var(--pad) * -1);
+    left: calc(var(--pad) * -1);
+    height: 2px;
+    margin-top: -1px;
+    background: #ffd67a;
+  }
+  & .gc-now {
+    z-index: 1;
+    left: -14px;
+    width: 74px;
+    height: 44px;
+    margin-top: -22px;
+    cursor: grab;
+    touch-action: none;
+    outline: none;
+    -webkit-tap-highlight-color: transparent;
+
+    & span {
+      position: absolute;
+      top: 7px;
+      left: 6px;
+      display: grid;
+      place-items: center;
+      width: 62px;
+      height: 30px;
+      border-radius: 15px;
+      background: #ffd67a;
+      font-size: 15px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+      box-shadow: 0 6px 14px -6px rgb(0 0 0 / 45%);
+      transition: transform 0.16s var(--out);
+    }
+    &[data-held] {
+      cursor: grabbing;
+
+      & span {
+        transform: scale(1.08);
+      }
+    }
+    &:focus-visible span {
+      outline: 2px solid #fff;
+      outline-offset: 2px;
+    }
+  }
+
+  /* ---- Cover pages ---- */
+
+  &.gc-covers {
+    background: #cfe0f7;
+
+    & .gc-copy span {
+      color: #40566f;
+    }
+  }
+  & .gc-designs {
+    display: flex;
+    justify-content: space-between;
+    margin: 18px calc(var(--pad) - 5px) 0;
+
+    @media (min-width: 50.625rem) {
+      justify-content: flex-start;
+      gap: 6px;
+    }
+    & .pick {
+      padding: 4px;
+      border-radius: 8px;
+      box-shadow: inset 0 0 0 2px transparent;
+      transition:
+        transform 0.16s var(--out),
+        box-shadow 0.16s ease;
+    }
+    & .pick:has(:checked) {
+      box-shadow: inset 0 0 0 2px var(--ink);
+    }
+    & img {
+      width: 30px;
+      height: auto;
+      border-radius: 3px;
+
+      @media (min-width: 50.625rem) {
+        width: 34px;
+      }
+    }
+  }
+  & .gc-pages {
+    position: relative;
+    flex: 1;
+    margin-top: 22px;
+
+    & img {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: clamp(236px, 34vh, 316px);
+      height: auto;
+      margin-left: calc(clamp(236px, 34vh, 316px) / -2);
+      border-radius: 5px;
+      cursor: pointer;
+      box-shadow:
+        0 0 0 1px rgb(20 44 80 / 8%),
+        0 22px 40px -20px rgb(20 44 80 / 55%);
+      transform: translate(calc(var(--d) * 78%), calc(var(--a) * 34px))
+        rotate(calc(var(--d) * 5deg)) scale(calc(1 - min(var(--a), 2) * 0.08));
+      transition:
+        transform 0.5s var(--out),
+        opacity 0.2s ease;
+    }
+    & [data-far] {
+      opacity: 0;
+      pointer-events: none;
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    & .gc-designs .pick:not(:has(:checked)):hover {
+      box-shadow: inset 0 0 0 2px rgb(11 31 27 / 25%);
+    }
+    & .gc-now:hover span {
+      transform: scale(1.04);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    & .gc-date::before,
+    & .gc-date::after,
+    & .gc-class em,
+    & .gc-now span,
+    & .gc-pages img {
+      transition: opacity 0.2s ease;
+    }
+  }
+}
