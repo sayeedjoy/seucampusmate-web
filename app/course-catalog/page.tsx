@@ -1,12 +1,16 @@
-import { CourseCatalogClient } from "./CourseCatalogClient";
-import courseData from "./catalog.json";
-import { type CatalogData } from "./types";
-import { createPageMetadata } from "@/lib/metadata";
+import { ToolJsonLd } from '@/components/json-ld';
+import { createPageMetadata } from '@/lib/metadata';
+import courseData from './catalog.json';
+import { CourseCatalogClient } from './CourseCatalogClient';
+import { type CatalogData } from './types';
 
-const data = courseData as CatalogData;
-
-export const metadata = createPageMetadata("courseCatalog");
+export const metadata = createPageMetadata('courseCatalog');
 
 export default function CourseCatalogPage() {
-    return <CourseCatalogClient data={data} />;
+  return (
+    <>
+      <ToolJsonLd page="courseCatalog" />
+      <CourseCatalogClient data={courseData as CatalogData} />
+    </>
+  );
 }
