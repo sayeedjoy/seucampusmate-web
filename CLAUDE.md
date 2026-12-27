@@ -72,7 +72,7 @@ Copy `.env.example` to `.env.local` and populate:
 **UI components:**
 - `components/ui/` — shadcn/ui components (do not edit directly; regenerate via `npx shadcn@latest add <component>`)
 - `components/kibo-ui/` — Additional component registry components
-- Lucide React for icons
+- Icons: HugeIcons (`@hugeicons/react`) on the marketing site and shell; Lucide in tools, admin, `components/ui` and the Stageshow kit
 
 **PDF/Export:** `html2canvas-pro` + `jspdf` + `pdf-lib` used in cover page generator and resume builder tools.
 
