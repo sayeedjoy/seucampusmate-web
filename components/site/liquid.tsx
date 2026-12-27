@@ -35,47 +35,25 @@ const LOOKS = {
   },
 };
 
-/** Slow liquid gradient. Rendered at half resolution and paused while off screen. */
+/** Slow liquid gradient. Rendered at half resolution, initialized only when near the viewport, and paused while off screen. */
 export function Liquid({ look, className }: { look: keyof typeof LOOKS; className?: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const canvas = ref.current;
-    const gl = canvas?.getContext('webgl', {
-      antialias: false,
-      alpha: false,
-      powerPreference: 'low-power',
-    });
-    if (!canvas || !gl) return;
-    const { pal, speed, amount, drift } = LOOKS[look];
-    const program = gl.createProgram()!;
-    for (const [type, src] of [
-      [gl.VERTEX_SHADER, VERT],
-      [gl.FRAGMENT_SHADER, FRAG],
-    ] as const) {
-      const s = gl.createShader(type)!;
-      gl.shaderSource(s, src);
-      gl.compileShader(s);
-      gl.attachShader(program, s);
-    }
-    gl.linkProgram(program);
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return;
-    gl.useProgram(program);
-    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-    gl.enableVertexAttribArray(gl.getAttribLocation(program, 'p'));
-    gl.vertexAttribPointer(gl.getAttribLocation(program, 'p'), 2, gl.FLOAT, false, 0, 0);
-    const at = (name: string) => gl.getUniformLocation(program, name);
-    gl.uniform1f(at('A'), amount);
-    gl.uniform1f(at('D'), drift);
-    gl.uniform3fv(
-      at('pal'),
-      pal.flatMap((h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255)),
-    );
-    const uT = at('t');
-    const uRes = at('res');
-    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!canvas) return;
+    let disposed = false;
     let raf = 0;
+    let initTimer = 0;
+    let gl: WebGLRenderingContext | null = null;
+    let uT: WebGLUniformLocation | null = null;
+    let uRes: WebGLUniformLocation | null = null;
+    let ro: ResizeObserver | null = null;
+    let visible = false;
+    const { pal, speed, amount, drift } = LOOKS[look];
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
     const draw = (now: number) => {
+      if (!gl || !uT) return;
       gl.uniform1f(uT, still ? 2 : (now / 1000) * speed);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
@@ -83,22 +61,84 @@ export function Liquid({ look, className }: { look: keyof typeof LOOKS; classNam
       draw(now);
       raf = requestAnimationFrame(loop);
     };
-    const ro = new ResizeObserver(() => {
-      canvas.width = Math.max(1, Math.round(canvas.clientWidth / 2));
-      canvas.height = Math.max(1, Math.round(canvas.clientHeight / 2));
-      gl.viewport(0, 0, canvas.width, canvas.height);
-      gl.uniform2f(uRes, canvas.width, canvas.height);
-      draw(performance.now());
-    });
-    ro.observe(canvas);
-    const io = new IntersectionObserver(([e]) => {
-      cancelAnimationFrame(raf);
-      if (e.isIntersecting && !still) raf = requestAnimationFrame(loop);
-    });
+
+    const init = () => {
+      if (disposed || gl) return;
+      const ctx = canvas.getContext('webgl', {
+        antialias: false,
+        alpha: false,
+        powerPreference: 'low-power',
+      });
+      if (!ctx) return;
+      const program = ctx.createProgram();
+      if (!program) return;
+      for (const [type, src] of [
+        [ctx.VERTEX_SHADER, VERT],
+        [ctx.FRAGMENT_SHADER, FRAG],
+      ] as const) {
+        const s = ctx.createShader(type)!;
+        ctx.shaderSource(s, src);
+        ctx.compileShader(s);
+        ctx.attachShader(program, s);
+      }
+      ctx.linkProgram(program);
+      if (!ctx.getProgramParameter(program, ctx.LINK_STATUS)) return;
+      gl = ctx;
+      gl.useProgram(program);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(gl.getAttribLocation(program, 'p'));
+      gl.vertexAttribPointer(gl.getAttribLocation(program, 'p'), 2, gl.FLOAT, false, 0, 0);
+      const at = (name: string) => gl!.getUniformLocation(program, name);
+      gl.uniform1f(at('A'), amount);
+      gl.uniform1f(at('D'), drift);
+      gl.uniform3fv(
+        at('pal'),
+        pal.flatMap((h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255)),
+      );
+      uT = at('t');
+      uRes = at('res');
+      const syncSize = () => {
+        if (!gl || !uRes) return;
+        canvas.width = Math.max(1, Math.round(canvas.clientWidth / 2));
+        canvas.height = Math.max(1, Math.round(canvas.clientHeight / 2));
+        gl.viewport(0, 0, canvas.width, canvas.height);
+        gl.uniform2f(uRes, canvas.width, canvas.height);
+        draw(performance.now());
+      };
+      ro = new ResizeObserver(syncSize);
+      ro.observe(canvas);
+      syncSize();
+      if (visible && !still) raf = requestAnimationFrame(loop);
+    };
+
+    const io = new IntersectionObserver(
+      ([e]) => {
+        visible = e.isIntersecting;
+        cancelAnimationFrame(raf);
+        if (visible) {
+          if (!gl && !initTimer) {
+            if (typeof window.requestIdleCallback === 'function') {
+              initTimer = window.requestIdleCallback(init, { timeout: 600 });
+            } else {
+              initTimer = window.setTimeout(init, 200);
+            }
+          } else if (gl && !still) {
+            raf = requestAnimationFrame(loop);
+          }
+        }
+      },
+      { rootMargin: '200px 0px' },
+    );
     io.observe(canvas);
     return () => {
+      disposed = true;
+      if (typeof window.cancelIdleCallback === 'function') {
+        window.cancelIdleCallback(initTimer);
+      }
+      window.clearTimeout(initTimer);
       cancelAnimationFrame(raf);
-      ro.disconnect();
+      ro?.disconnect();
       io.disconnect();
     };
   }, [look]);

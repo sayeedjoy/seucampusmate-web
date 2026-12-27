@@ -5,12 +5,11 @@ import { Toaster } from "sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Header } from "@/components/navbar/header";
 import { Footer } from "@/components/footer";
-import { SiteMain } from "@/components/site/site-main";
+import { SiteChrome } from "@/components/site/site-chrome";
 import { ChatWidget } from "@/components/chatbot/ChatWidget";
 import { JsonLd } from "@/components/json-ld";
 import { getSiteStructuredData } from "@/lib/structured-data";
 import { PremiumProvider } from "@/components/premium/PremiumProvider";
-import { headers } from "next/headers";
 import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
 import "./globals.css";
@@ -25,15 +24,11 @@ export const metadata: Metadata = {
     "Track attendance, calculate CGPA, manage routines, and stay connected with your SEU community. Everything you need for academic success.",
 };
 
-export default async function RootLayout({
+export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const headersList = await headers();
-  const pathname = headersList.get('x-pathname') ?? '';
-  const isAdmin = pathname.startsWith('/admin');
-
   return (
     <html
       lang="en"
@@ -52,7 +47,6 @@ export default async function RootLayout({
         className="antialiased"
         suppressHydrationWarning
       >
-        {!isAdmin && <JsonLd nodes={getSiteStructuredData()} />}
         <ThemeProvider
           attribute="class"
           defaultTheme="system"
@@ -61,13 +55,15 @@ export default async function RootLayout({
         >
           <TooltipProvider>
             <PremiumProvider>
-              <div className="min-h-screen flex flex-col">
-                {!isAdmin && <Header />}
-                <SiteMain bare={isAdmin}>{children}</SiteMain>
-                {!isAdmin && <Footer />}
-              </div>
+              <SiteChrome
+                jsonLd={<JsonLd nodes={getSiteStructuredData()} />}
+                header={<Header />}
+                footer={<Footer />}
+                chat={<ChatWidget />}
+              >
+                {children}
+              </SiteChrome>
               <Toaster richColors position="top-right" />
-              {!isAdmin && <ChatWidget />}
             </PremiumProvider>
           </TooltipProvider>
         </ThemeProvider>

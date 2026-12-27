@@ -8,9 +8,14 @@ import {
   useMemo,
   useState,
 } from "react";
+import dynamic from "next/dynamic";
 import type { FeatureKey } from "@/lib/premium/tiers";
 import { PADDLE_CHECKOUT_COMPLETED_EVENT } from "@/lib/paddle/client";
-import { UpgradeDialog } from "./UpgradeDialog";
+
+const UpgradeDialog = dynamic(
+  () => import("./UpgradeDialog").then((m) => m.UpgradeDialog),
+  { ssr: false }
+);
 
 /**
  * Client-side premium entitlement.
@@ -135,11 +140,13 @@ export function PremiumProvider({ children }: { children: React.ReactNode }) {
   return (
     <PremiumContext.Provider value={value}>
       {children}
-      <UpgradeDialog
-        open={dialogOpen}
-        onOpenChange={setDialogOpen}
-        feature={triggerFeature}
-      />
+      {dialogOpen && (
+        <UpgradeDialog
+          open={dialogOpen}
+          onOpenChange={setDialogOpen}
+          feature={triggerFeature}
+        />
+      )}
     </PremiumContext.Provider>
   );
 }

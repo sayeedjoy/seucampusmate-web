@@ -238,8 +238,15 @@ export async function startPhoneScene(
 
   /* ---------- loop ---------- */
   const lenis = reduce ? null : new Lenis({ lerp: 0.085, wheelMultiplier: 0.9, anchors: true });
-  const cur: Pose = { x: 0, y: -0.62, s: 0.72, rx: 0, ry: 0, rz: 0 };
-  const fade: { from: ScreenName; to: ScreenName; t: number } = { from: 'home', to: 'home', t: 1 };
+  const initialTarget = keys.length ? sample(window.scrollY) : null;
+  const cur: Pose = initialTarget
+    ? { ...initialTarget.pose }
+    : { x: 0, y: -0.62, s: 0.72, rx: 0, ry: 0, rz: 0 };
+  const fade: { from: ScreenName; to: ScreenName; t: number } = {
+    from: initialTarget?.screen ?? 'home',
+    to: initialTarget?.screen ?? 'home',
+    t: 1,
+  };
   const { back, frame: rail, polish } = PIXEL_FINISHES.obsidian;
   const paintNow = { back: new Color(back), frame: new Color(rail), polish: polish as number };
   const goal = new Color();
@@ -248,7 +255,6 @@ export async function startPhoneScene(
   let lastY = -1;
   let lastClip = '';
   let last = performance.now();
-  const start = last;
   let raf = 0;
   const pace = { streak: 0, time: 0, frames: 0, good: 0 };
 
@@ -273,16 +279,10 @@ export async function startPhoneScene(
     }
     if (off < 5e-4) Object.assign(cur, target.pose);
 
-    const intro = reduce ? 1 : ease(clamp((now - start) / 1900));
     main.root.scale.setScalar((cur.s * H) / PHONE_HEIGHT);
     const span = Math.min(window.innerWidth, MAX_SPAN) / vh;
-    main.root.position.set(cur.x * H * span, (cur.y - (1 - intro) * 0.55) * H, 0);
-    main.root.rotation.set(
-      rad(cur.rx + (1 - intro) * 18),
-      rad(cur.ry - (1 - intro) * 150),
-      rad(cur.rz),
-      'YXZ',
-    );
+    main.root.position.set(cur.x * H * span, cur.y * H, 0);
+    main.root.rotation.set(rad(cur.rx), rad(cur.ry), rad(cur.rz), 'YXZ');
 
     if (target.screen !== fade.to) {
       fade.from = fade.t < 0.5 ? fade.from : fade.to;
@@ -345,14 +345,7 @@ export async function startPhoneScene(
       needRender = true;
     }
 
-    if (
-      !needRender &&
-      moved < 1e-6 &&
-      !painting &&
-      !fading &&
-      intro >= 1 &&
-      !(inRing && scrolled)
-    ) {
+    if (!needRender && moved < 1e-6 && !painting && !fading && !(inRing && scrolled)) {
       pace.streak = 0;
       return;
     }

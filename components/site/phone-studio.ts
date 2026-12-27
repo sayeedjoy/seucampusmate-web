@@ -71,16 +71,28 @@ export async function createPhoneStudio(
   camera.position.set(0, 0, 1.6);
   /** World height of the viewport, so poses can be written as fractions of it. */
   const H = 2 * 1.6 * Math.tan(rad(12));
+  const yieldFrame = () => new Promise<void>((r) => setTimeout(r, 0));
+
+  await yieldFrame();
+  if (signal.aborted) {
+    renderer.dispose();
+    return null;
+  }
+
   const pmrem = new PMREMGenerator(renderer);
-  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  const room = new RoomEnvironment();
+  const envTarget = pmrem.fromScene(room, 0.04);
+  scene.environment = envTarget.texture;
   scene.environmentIntensity = 0.95;
+  room.dispose();
+  pmrem.dispose();
   const key = new DirectionalLight(0xffffff, 1.5);
   key.position.set(1.2, 2, 2.4);
   const rim = new DirectionalLight(0xffffff, 1.1);
   rim.position.set(-2, 0.6, -1.4);
   scene.add(key, rim);
   signal.addEventListener('abort', () => {
-    pmrem.dispose();
+    envTarget.dispose();
     renderer.dispose();
   });
 
@@ -92,12 +104,19 @@ export async function createPhoneStudio(
     const t = await loader.loadAsync(`/brand/screens/${name}.webp`).catch(() => blank);
     t.colorSpace = SRGBColorSpace;
     t.anisotropy = renderer.capabilities.getMaxAnisotropy();
-    renderer.initTexture(t); // upload now, not on the frame the screen first appears
+    renderer.initTexture(t);
     return [name, t];
   };
-  const loaded = await Promise.all(SCREENS.map(loadScreen));
+
+  // Load only the hero screen first so the phone appears quickly without blocking on 5 off-screen textures.
+  const [, homeTexture] = await loadScreen('home');
   if (signal.aborted) return null;
-  const textures = Object.fromEntries(loaded) as Record<ScreenName, Texture>;
+  const textures = Object.fromEntries(
+    SCREENS.map((name) => [name, name === 'home' ? homeTexture : blank]),
+  ) as Record<ScreenName, Texture>;
+
+  await yieldFrame();
+  if (signal.aborted) return null;
 
   const makePhone = createPhoneMaker();
   const makeDevice = (name: ScreenName): Device => {
@@ -118,14 +137,36 @@ export async function createPhoneStudio(
   const main = makeDevice('home');
   paintFinish(main, 'obsidian');
   scene.add(main.root);
+
+  await yieldFrame();
+  if (signal.aborted) return null;
+
   const ring = RING.map(([finish, screen]) => {
     const d = makeDevice(screen);
     paintFinish(d, finish);
+    d.root.visible = false;
     scene.add(d.root);
     return d;
   });
-  renderer.compile(scene, camera);
-  ring.forEach((d) => (d.root.visible = false));
+
+  // Hydrate the remaining 5 off-screen textures lazily without blocking initial paint/TBT.
+  void (async () => {
+    for (let i = 1; i < SCREENS.length; i++) {
+      if (signal.aborted) return;
+      await yieldFrame();
+      if (signal.aborted) return;
+      const name = SCREENS[i];
+      const [, tex] = await loadScreen(name);
+      if (signal.aborted) return;
+      textures[name] = tex;
+      ring.forEach((d, idx) => {
+        if (RING[idx][1] === name) {
+          d.screen.uniforms.a.value = tex;
+          d.screen.uniforms.b.value = tex;
+        }
+      });
+    }
+  })();
 
   return { renderer, scene, camera, H, textures, main, ring };
 }

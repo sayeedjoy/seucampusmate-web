@@ -199,7 +199,8 @@ export function PhoneFrame({
       width={560}
       height={1188}
       priority={priority}
-      sizes="(min-width: 810px) 300px, 220px"
+      fetchPriority={priority ? 'high' : undefined}
+      sizes="(min-width: 810px) 270px, 210px"
       className={cn('h-auto w-[210px] tab:w-[270px]', className)}
     />
   );
