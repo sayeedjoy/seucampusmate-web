@@ -1,3 +1,4 @@
+import { ToolJsonLd } from '@/components/json-ld';
 import ExamRoutinePageClient from './ExamRoutinePageClient';
 import { createPageMetadata } from '@/lib/metadata';
 
@@ -15,5 +16,10 @@ export const metadata = createPageMetadata('examRoutine', {
 });
 
 export default function ExamRoutinePage() {
-  return <ExamRoutinePageClient />;
+  return (
+    <>
+      <ToolJsonLd page="examRoutine" />
+      <ExamRoutinePageClient />
+    </>
+  );
 }
