@@ -5,7 +5,10 @@ import { Toaster } from "sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Header } from "@/components/navbar/header";
 import { Footer } from "@/components/footer";
+import { SiteMain } from "@/components/site/site-main";
 import { ChatWidget } from "@/components/chatbot/ChatWidget";
+import { JsonLd } from "@/components/json-ld";
+import { getSiteStructuredData } from "@/lib/structured-data";
 import { PremiumProvider } from "@/components/premium/PremiumProvider";
 import { headers } from "next/headers";
 import { GeistSans } from "geist/font/sans";
@@ -49,6 +52,7 @@ export default async function RootLayout({
         className="antialiased"
         suppressHydrationWarning
       >
+        {!isAdmin && <JsonLd nodes={getSiteStructuredData()} />}
         <ThemeProvider
           attribute="class"
           defaultTheme="system"
@@ -59,9 +63,7 @@ export default async function RootLayout({
             <PremiumProvider>
               <div className="min-h-screen flex flex-col">
                 {!isAdmin && <Header />}
-                <main className={`flex-1 ${!isAdmin ? 'pt-14 md:pt-16' : ''}`}>
-                  {children}
-                </main>
+                <SiteMain bare={isAdmin}>{children}</SiteMain>
                 {!isAdmin && <Footer />}
               </div>
               <Toaster richColors position="top-right" />
