@@ -1,1 +1,1 @@
-export { MarksTracker as default, MarksTracker } from "./marks-tracker";
+export { MarksTracker } from './marks-tracker';

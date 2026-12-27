@@ -1,21 +1,20 @@
-import { Button } from "@/components/ui/button";
-import { Container } from "@/components/ui/container";
-import Link from "next/link";
+import { PillLink } from '@/components/site/ui';
 
 export default function NotFound() {
   return (
-    <section className="w-full py-16 md:py-24">
-      <Container>
-        <div className="flex flex-col items-center justify-center min-h-[50vh] text-center">
-          <h1 className="text-4xl font-bold mb-4">404 - Page Not Found</h1>
-          <p className="mb-8">
-            Sorry, the page you are looking for does not exist.
-          </p>
-          <Button asChild className="not-prose mt-6">
-            <Link href="/">Return Home</Link>
-          </Button>
-        </div>
-      </Container>
+    <section className="flex min-h-[70vh] flex-col items-center justify-center gap-5 px-4 py-20 text-center">
+      <p className="text-[120px] font-medium leading-none tracking-[-0.06em] text-primary tab:text-[180px]">
+        404
+      </p>
+      <h1 className="text-[32px] font-medium tracking-[-0.04em] text-foreground tab:text-[40px]">
+        This page isn&apos;t on the routine.
+      </h1>
+      <p className="max-w-[400px] text-[17px] leading-[1.55] text-muted-foreground">
+        The link may be old, or the page may have moved.
+      </p>
+      <PillLink href="/" className="mt-3">
+        Back to home
+      </PillLink>
     </section>
   );
 }

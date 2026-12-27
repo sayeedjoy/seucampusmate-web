@@ -9,9 +9,9 @@ export default function QuestionBankPage() {
         <div className="max-w-2xl mx-auto">
           {/* Mobile App Call to Action */}
           <div className="text-center">
-            <h2 className="text-xl md:text-2xl lg:text-3xl font-bold text-foreground mb-4 md:mb-6">
-              Mobile App Exclusive
-            </h2>
+            <h1 className="text-xl md:text-2xl lg:text-3xl font-bold text-foreground mb-4 md:mb-6">
+              SEU Question Bank
+            </h1>
             <p className="text-muted-foreground text-base md:text-lg mb-8 md:mb-12 max-w-md mx-auto leading-relaxed">
               This feature is available exclusively in our mobile app. Download
               now to access the complete question bank with previous years&apos;

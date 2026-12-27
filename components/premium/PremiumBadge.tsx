@@ -1,4 +1,5 @@
-import { Crown } from "lucide-react";
+import { CrownIcon } from '@hugeicons/core-free-icons';
+import { HugeiconsIcon } from '@hugeicons/react';
 import { cn } from "@/lib/utils";
 
 /**
@@ -12,7 +13,7 @@ export function PremiumBadge({ className }: { className?: string }) {
         className
       )}
     >
-      <Crown className="h-3 w-3" />
+      <HugeiconsIcon icon={CrownIcon} className="h-3 w-3" />
       Premium
     </span>
   );

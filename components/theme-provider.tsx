@@ -1,6 +1,9 @@
 "use client"
 
 import * as React from "react"
+import { usePathname } from "next/navigation"
+
+import { isMarketingRoute } from "@/lib/marketing-routes"
 
 type Theme = "light" | "dark" | "system"
 type ResolvedTheme = "light" | "dark"
@@ -73,7 +76,13 @@ export function ThemeProvider({
   storageKey = "theme",
 }: ThemeProviderProps) {
   const [theme, setThemeState] = React.useState<Theme>(defaultTheme)
-  const [resolvedTheme, setResolvedTheme] = React.useState<ResolvedTheme>("light")
+  const [chosenTheme, setResolvedTheme] = React.useState<ResolvedTheme>("light")
+  const resolvedTheme = isMarketingRoute(usePathname()) ? "light" : chosenTheme
+
+  // a layout effect, so the theme toggle's view transition captures the new colours
+  React.useLayoutEffect(() => {
+    applyThemeToDom(resolvedTheme, attribute, disableTransitionOnChange)
+  }, [attribute, disableTransitionOnChange, resolvedTheme])
 
   React.useEffect(() => {
     try {
@@ -88,7 +97,6 @@ export function ThemeProvider({
 
       setThemeState(initialTheme)
       setResolvedTheme(resolved)
-      applyThemeToDom(resolved, attribute, disableTransitionOnChange)
     } catch {
       const fallbackResolved =
         defaultTheme === "system"
@@ -99,9 +107,8 @@ export function ThemeProvider({
 
       setThemeState(defaultTheme)
       setResolvedTheme(fallbackResolved)
-      applyThemeToDom(fallbackResolved, attribute, disableTransitionOnChange)
     }
-  }, [attribute, defaultTheme, disableTransitionOnChange, enableSystem, storageKey])
+  }, [defaultTheme, enableSystem, storageKey])
 
   React.useEffect(() => {
     if (!enableSystem || theme !== "system") return
@@ -110,12 +117,11 @@ export function ThemeProvider({
     const onChange = () => {
       const nextResolved = getSystemTheme()
       setResolvedTheme(nextResolved)
-      applyThemeToDom(nextResolved, attribute, disableTransitionOnChange)
     }
 
     media.addEventListener("change", onChange)
     return () => media.removeEventListener("change", onChange)
-  }, [attribute, disableTransitionOnChange, enableSystem, theme])
+  }, [enableSystem, theme])
 
   React.useEffect(() => {
     const onStorage = (event: StorageEvent) => {
@@ -130,12 +136,11 @@ export function ThemeProvider({
 
       setThemeState(nextTheme)
       setResolvedTheme(nextResolved)
-      applyThemeToDom(nextResolved, attribute, disableTransitionOnChange)
     }
 
     window.addEventListener("storage", onStorage)
     return () => window.removeEventListener("storage", onStorage)
-  }, [attribute, defaultTheme, disableTransitionOnChange, enableSystem, storageKey])
+  }, [defaultTheme, enableSystem, storageKey])
 
   const setTheme = React.useCallback(
     (nextTheme: Theme) => {
@@ -148,14 +153,13 @@ export function ThemeProvider({
 
       setThemeState(nextTheme)
       setResolvedTheme(nextResolved)
-      applyThemeToDom(nextResolved, attribute, disableTransitionOnChange)
       try {
         window.localStorage.setItem(storageKey, nextTheme)
       } catch {
         // localStorage can be unavailable in private contexts
       }
     },
-    [attribute, disableTransitionOnChange, enableSystem, storageKey]
+    [enableSystem, storageKey]
   )
 
   return (

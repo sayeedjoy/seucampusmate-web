@@ -1,0 +1,18 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "singleQuote": true,
+  "sortPackageJson": false,
+  "ignorePatterns": [
+    ".next/**",
+    "out/**",
+    "build/**",
+    "next-env.d.ts",
+    "package-lock.json",
+    "pnpm-lock.yaml",
+    "drizzle/**",
+    ".agents/**",
+    ".claude/**",
+    "components/ui/**",
+    "components/stageshow/kit/**"
+  ]
+}

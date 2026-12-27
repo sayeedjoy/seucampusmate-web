@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { siteConfig } from '@/site.config';
 
 // Base metadata configuration
 export const baseMetadata: Metadata = {
@@ -6,6 +7,9 @@ export const baseMetadata: Metadata = {
   robots: {
     index: true,
     follow: true,
+    // Let search and answer engines quote full passages and show large previews.
+    'max-snippet': -1,
+    'max-image-preview': 'large',
   },
   openGraph: {
     type: 'website',
@@ -13,16 +17,16 @@ export const baseMetadata: Metadata = {
     siteName: 'SEU CampusMate',
     images: [
       {
-        url: '/logo.webp',
+        url: '/brand/og.jpg',
         width: 1200,
         height: 630,
-        alt: 'SEU CampusMate Logo',
+        alt: siteConfig.openGraph.imageAlt,
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    images: ['/logo.webp'],
+    images: ['/brand/og.jpg'],
   },
 };
 
@@ -31,15 +35,15 @@ const METADATA_BASE_URL = "https://campusmate.app";
 // Page-specific metadata configurations with path for canonical URLs
 export const pageMetadata = {
   home: {
-    title: "SEU CampusMate - Ultimate tool for SEU Students",
+    title: "SEU CampusMate - Student App for Southeast University, Dhaka",
     description:
-      "A student companion app for Southeast University offering class routine widgets, CGPA and attendance calculators, faculty reviews, forums, and academic tools.",
+      "Student-built app for Southeast University in Dhaka, Bangladesh. Class routine, CGPA calculator, exam routine, bus routes and notices, free on Android and web.",
     path: "/",
   },
   about: {
-    title: "About SEU CampusMate",
+    title: "About",
     description:
-      "Learn more about SEU CampusMate, the ultimate student companion app for Southeast University students. Discover our mission and how we help students succeed.",
+      "Meet the students behind SEU CampusMate, the campus app for Southeast University in Dhaka, and learn how you can contribute.",
     path: "/about",
   },
   contact: {
@@ -51,7 +55,7 @@ export const pageMetadata = {
   tools: {
     title: "Academic Tools",
     description:
-      "Access a comprehensive suite of academic tools including CGPA calculator, attendance tracker, exam routine, tuition calculator, and more for SEU students.",
+      "Use the CGPA calculator, tuition calculator, exam routine, bus routes, cover page generator and more in your browser. Made for Southeast University students.",
     path: "/tools",
   },
   examRoutine: {

@@ -8,7 +8,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 npm run dev                    # Start development server
 npm run build                  # Production build
 npm run start                  # Start production server
-npm run lint                   # Run ESLint
+npm run lint                   # Run Oxlint (config: .oxlintrc.json)
+npm run lint:fix               # Run Oxlint and apply safe fixes
+npm run fmt                    # Format with Oxfmt (config: .oxfmtrc.json)
+npm run fmt:check              # Check formatting without writing
 
 npm run db:push                # Push Drizzle schema to the database (no migration files)
 npm run db:studio              # Open Drizzle Studio
@@ -69,7 +72,7 @@ Copy `.env.example` to `.env.local` and populate:
 **UI components:**
 - `components/ui/` — shadcn/ui components (do not edit directly; regenerate via `npx shadcn@latest add <component>`)
 - `components/kibo-ui/` — Additional component registry components
-- Lucide React for icons
+- Icons: HugeIcons (`@hugeicons/react`) on the marketing site and shell; Lucide in tools, admin, `components/ui` and the Stageshow kit
 
 **PDF/Export:** `html2canvas-pro` + `jspdf` + `pdf-lib` used in cover page generator and resume builder tools.
 

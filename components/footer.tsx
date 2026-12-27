@@ -1,185 +1,97 @@
-'use client';
-
+import { Suspense } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
-import { Container } from '@/components/ui/container';
+import { BackToTop } from '@/components/site/back-to-top';
+import { Contributors } from '@/components/site/contributors';
+import { GithubMark } from '@/components/site/github-mark';
+import { LogoTile, PlayButton } from '@/components/site/ui';
 import { siteConfig } from '@/site.config';
-import { useReducedMotion } from '@/hooks/use-reduced-motion';
-import { motion } from 'motion/react';
-import { Github, ArrowUpRight } from 'lucide-react';
 
-const socialLinks = [
-    {
-        href: siteConfig.social.github,
-        label: 'GitHub',
-        icon: Github,
-    },
-];
+const COLUMNS = [
+  { title: 'Tools', links: siteConfig.quickLinks },
+  { title: 'CampusMate', links: siteConfig.supportLinks },
+  { title: 'Legal', links: siteConfig.legalLinks },
+] as const;
 
-const containerVariants = {
-    hidden: {},
-    visible: {
-        transition: {
-            staggerChildren: 0.1,
-        },
-    },
-};
-
-const itemVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: {
-        opacity: 1,
-        y: 0,
-        transition: { duration: 0.5, ease: [0.16, 1, 0.3, 1] as const },
-    },
-};
+const YEAR = new Date().getFullYear();
 
 export function Footer() {
-    const currentYear = new Date().getFullYear();
-    const prefersReducedMotion = useReducedMotion();
+  const { business, name, shortName, social } = siteConfig;
+  return (
+    <footer className="relative z-[6] rounded-t-[40px] bg-ink px-4 pb-9 pt-[72px] text-white tab:px-7">
+      <div className="mx-auto flex w-full max-w-[1144px] flex-col gap-14">
+        <div className="flex flex-col gap-8 border-b border-white/10 pb-14 desk:flex-row desk:items-end desk:justify-between">
+          <h2 className="max-w-[380px] text-[32px] font-medium leading-[1.08] tracking-[-0.04em] text-balance desk:text-[40px]">
+            Stuck, or have an idea? Tell us.
+          </h2>
+          <div className="w-full desk:w-[522px]">
+            <p className="mb-3 text-[14px] text-white/60">Questions, bugs, ideas</p>
+            <a
+              href={social.email}
+              className="group flex h-16 items-center justify-between gap-3 rounded-full border border-white/12 bg-white/6 pl-6 pr-2 outline-offset-3 transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-mint"
+            >
+              <span className="truncate text-[15px] text-white/80">{business.supportEmail}</span>
+              <span className="grid h-12 shrink-0 place-items-center rounded-full bg-linear-to-br from-mint-soft via-mint to-[#1F9A7A] px-6 text-[15px] font-semibold text-ink">
+                Email us
+              </span>
+            </a>
+          </div>
+        </div>
 
-    const MotionDiv = prefersReducedMotion ? 'div' : motion.div;
+        <div className="flex flex-col gap-10 desk:flex-row desk:justify-between">
+          <div className="flex flex-col items-start gap-5">
+            <div className="flex items-center gap-3">
+              <LogoTile size={52} />
+              <p className="text-[14px] text-white/60">
+                <b className="block text-[17px] font-semibold tracking-[-0.02em] text-white">
+                  {shortName}
+                </b>
+                Free on Android
+              </p>
+            </div>
+            <PlayButton className="border-transparent" />
+            <Suspense fallback={null}>
+              <Contributors />
+            </Suspense>
+          </div>
+          <div className="grid grid-cols-2 gap-10 tab:grid-cols-3 desk:w-[640px]">
+            {COLUMNS.map((col) => (
+              <nav key={col.title} aria-label={col.title}>
+                <h3 className="mb-4 text-[14px] text-white/55">{col.title}</h3>
+                <ul className="flex flex-col gap-3">
+                  {col.links.map((link) => (
+                    <li key={link.label}>
+                      <Link
+                        href={link.href}
+                        className="rounded text-[15px] font-medium text-white/90 outline-offset-3 transition-colors hover:text-mint focus-visible:outline-2 focus-visible:outline-mint"
+                      >
+                        {link.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            ))}
+          </div>
+        </div>
 
-    return (
-        <footer className="relative bg-background">
-
-
-            <Container>
-                <MotionDiv
-                    {...(!prefersReducedMotion && {
-                        variants: containerVariants,
-                        initial: 'hidden',
-                        whileInView: 'visible',
-                        viewport: { once: true, amount: 0.15 },
-                    })}
-                    className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-8 py-16 lg:py-20"
-                >
-                    {/* Brand Column */}
-                    <MotionDiv
-                        {...(!prefersReducedMotion && { variants: itemVariants })}
-                        className="lg:col-span-5"
-                    >
-                        <div className="flex items-center gap-3 mb-4">
-                            <Image
-                                src="/logo.webp"
-                                alt={`${siteConfig.name} Logo`}
-                                width={40}
-                                height={40}
-                                className="object-contain"
-                            />
-                            <div>
-                                <h2 className="text-xl font-semibold tracking-tight text-foreground">
-                                    {siteConfig.name}
-                                </h2>
-                                <p className="text-xs tracking-wide text-muted-foreground/70">
-                                    {siteConfig.tagline}
-                                </p>
-                            </div>
-                        </div>
-                        <p className="text-sm text-muted-foreground leading-relaxed max-w-sm mb-8">
-                            Your comprehensive platform for academic success at Southeast University.
-                            Manage your studies, track progress, and connect with the community.
-                        </p>
-
-                        {/* Social Icons */}
-                        <div className="flex items-center gap-3">
-                            {socialLinks.map((social) => (
-                                <a
-                                    key={social.label}
-                                    href={social.href}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="group w-9 h-9 rounded-full border border-border flex items-center justify-center text-muted-foreground hover:text-primary hover:border-primary/50 transition-all duration-200 cursor-pointer"
-                                    aria-label={social.label}
-                                >
-                                    <social.icon className="w-4 h-4 transition-transform duration-200 group-hover:scale-110" />
-                                </a>
-                            ))}
-                        </div>
-                    </MotionDiv>
-
-                    {/* Quick Links Column */}
-                    <MotionDiv
-                        {...(!prefersReducedMotion && { variants: itemVariants })}
-                        className="lg:col-span-3"
-                    >
-                        <h3 className="text-[11px] uppercase tracking-[0.15em] font-semibold text-muted-foreground mb-6">
-                            Quick Links
-                        </h3>
-                        <ul className="space-y-3">
-                            {siteConfig.quickLinks.map((link) => (
-                                <li key={link.href}>
-                                    <Link
-                                        href={link.href}
-                                        className="group inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-primary transition-colors duration-200"
-                                    >
-                                        <span>{link.label}</span>
-                                        <ArrowUpRight className="w-3 h-3 opacity-0 -translate-y-0.5 -translate-x-0.5 group-hover:opacity-100 group-hover:translate-y-0 group-hover:translate-x-0 transition-all duration-200" />
-                                    </Link>
-                                </li>
-                            ))}
-                        </ul>
-                    </MotionDiv>
-
-                    {/* Support Column */}
-                    <MotionDiv
-                        {...(!prefersReducedMotion && { variants: itemVariants })}
-                        className="lg:col-span-2"
-                    >
-                        <h3 className="text-[11px] uppercase tracking-[0.15em] font-semibold text-muted-foreground mb-6">
-                            Support
-                        </h3>
-                        <ul className="space-y-3">
-                            {siteConfig.supportLinks.map((link) => (
-                                <li key={link.label}>
-                                    <Link
-                                        href={link.href}
-                                        className="group inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-primary transition-colors duration-200"
-                                    >
-                                        <span>{link.label}</span>
-                                        <ArrowUpRight className="w-3 h-3 opacity-0 -translate-y-0.5 -translate-x-0.5 group-hover:opacity-100 group-hover:translate-y-0 group-hover:translate-x-0 transition-all duration-200" />
-                                    </Link>
-                                </li>
-                            ))}
-                        </ul>
-                    </MotionDiv>
-
-                    {/* Legal Column */}
-                    <MotionDiv
-                        {...(!prefersReducedMotion && { variants: itemVariants })}
-                        className="lg:col-span-2"
-                    >
-                        <h3 className="text-[11px] uppercase tracking-[0.15em] font-semibold text-muted-foreground mb-6">
-                            Legal
-                        </h3>
-                        <ul className="space-y-3">
-                            {siteConfig.legalLinks.map((link) => (
-                                <li key={link.label}>
-                                    <Link
-                                        href={link.href}
-                                        className="group inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-primary transition-colors duration-200"
-                                    >
-                                        <span>{link.label}</span>
-                                        <ArrowUpRight className="w-3 h-3 opacity-0 -translate-y-0.5 -translate-x-0.5 group-hover:opacity-100 group-hover:translate-y-0 group-hover:translate-x-0 transition-all duration-200" />
-                                    </Link>
-                                </li>
-                            ))}
-                        </ul>
-                    </MotionDiv>
-                </MotionDiv>
-
-                {/* Bottom Bar */}
-                <div className="border-t border-border py-6">
-                    <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 text-center sm:text-left">
-                        <p className="text-xs text-muted-foreground/60">
-                            &copy; {currentYear} {siteConfig.name}. All rights reserved.
-                        </p>
-                        <p className="text-xs text-muted-foreground/40">
-                            Built by SEU students, for SEU students.
-                        </p>
-                    </div>
-                </div>
-            </Container>
-        </footer>
-    );
+        <div className="flex flex-col gap-6 tab:flex-row tab:items-center tab:justify-between">
+          <p className="text-[13px] text-white/60">
+            © {YEAR} {name}. Built by SEU students, for SEU students.
+          </p>
+          <div className="flex gap-2.5">
+            <a
+              href={social.github}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="CampusMate on GitHub"
+              className="grid size-11 place-items-center rounded-full border border-white/15 outline-offset-3 transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-mint"
+            >
+              <GithubMark className="size-5" />
+            </a>
+            <BackToTop />
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
 }

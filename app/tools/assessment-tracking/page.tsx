@@ -1,17 +1,20 @@
-import { Container } from '@/components/ui/container';
+import { ToolJsonLd } from '@/components/json-ld';
 import { MarksTracker } from '@/components/marks-tracker';
+import { ToolPage } from '@/components/tools/kit';
 import { createPageMetadata } from '@/lib/metadata';
 
 export const metadata = createPageMetadata('assessmentTracking');
 
 export default function AssessmentTrackingPage() {
-    return (
-        <div className="pt-12 md:pt-16">
-            <Container className="py-8 md:py-16">
-                <div className="max-w-5xl mx-auto">
-                    <MarksTracker />
-                </div>
-            </Container>
-        </div>
-    );
+  return (
+    <>
+      <ToolJsonLd page="assessmentTracking" />
+      <ToolPage
+        title="Assessment tracker"
+        text="Enter your marks so far and see what you need on the final for the grade you want."
+      >
+        <MarksTracker />
+      </ToolPage>
+    </>
+  );
 }
