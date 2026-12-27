@@ -1,0 +1,507 @@
+/* Styles for the animated marketing cards in components/site/widgets. Scoped to .fxa, so nothing leaks. */
+
+.fxa {
+  --ink: #0b1f1b;
+  --muted: #55625d;
+  --line: #e0e6e3;
+  --stage: #f1f5f3;
+  --lime: #45c2a8;
+  --limeG: linear-gradient(135deg, #8fe6cf 0%, #45c2a8 52%, #1f9a7a 100%);
+  --inkG: linear-gradient(160deg, #16332d 0%, #0b1f1b 60%);
+  --sec: 112px;
+  --gap: 16px;
+  --pad: 28px;
+  color-scheme: light;
+}
+@media (max-width: 1199.98px) {
+  .fxa {
+    --sec: 72px;
+    --pad: 22px;
+  }
+}
+.fxa * {
+  box-sizing: border-box;
+  min-width: 0px;
+}
+.fxa {
+  margin: 0px;
+  background: rgb(255, 255, 255);
+  color: var(--ink);
+  font:
+    17px / 1.55 var(--font-geist-sans),
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+.fxa h1,
+.fxa h2,
+.fxa h3 {
+  font-weight: 500;
+  letter-spacing: -0.045em;
+  line-height: 1.02;
+  margin: 0px;
+}
+.fxa h1 {
+  font-size: clamp(48px, 6.6vw, 96px);
+}
+.fxa h2 {
+  font-size: clamp(36px, 4vw, 56px);
+}
+.fxa h3 {
+  font-size: clamp(20px, 1.6vw, 24px);
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+}
+.fxa p {
+  margin: 0px;
+  color: var(--muted);
+}
+.fxa a {
+  color: inherit;
+  text-decoration: none;
+}
+.fxa img {
+  display: block;
+  max-width: 100%;
+}
+.fxa .card {
+  border-radius: 28px;
+  border: 1px solid var(--line);
+  background:
+    radial-gradient(120% 90% at 0% 0%, rgb(236, 248, 244) 0%, rgba(255, 255, 255, 0) 46%),
+    linear-gradient(rgb(255, 255, 255) 0%, rgb(249, 252, 251) 100%);
+  padding: var(--pad);
+}
+.fxa .card.dark {
+  background:
+    radial-gradient(90% 70% at 100% 0%, rgba(69, 194, 168, 0.13) 0%, rgba(69, 194, 168, 0) 55%),
+    var(--inkG);
+  border-color: transparent;
+  color: rgb(255, 255, 255);
+}
+.fxa .card.dark p {
+  color: rgba(255, 255, 255, 0.62);
+}
+.fxa .card.lime {
+  background:
+    radial-gradient(90% 90% at 100% 0%, #c9f5e9 0%, rgba(201, 245, 233, 0) 55%), var(--limeG);
+  border-color: transparent;
+}
+.fxa .card.lime p {
+  color: rgb(22, 78, 68);
+}
+.fxa .nums {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--gap);
+}
+.fxa .nums .card b {
+  display: block;
+  font-size: clamp(40px, 4vw, 56px);
+  font-weight: 500;
+  letter-spacing: -0.05em;
+  line-height: 1;
+}
+.fxa .nums .card p {
+  margin-top: 10px;
+  font-size: 15px;
+}
+@media (max-width: 1199.98px) {
+  .fxa .nums {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fxa * {
+    animation: auto ease 0s 1 normal none running none !important;
+    transition: none !important;
+  }
+}
+.fxa .bento {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-auto-rows: minmax(250px, auto);
+  gap: var(--gap);
+}
+.fxa .bx {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  overflow: hidden;
+}
+.fxa .bx .bt p {
+  font-size: 15px;
+  margin-top: 10px;
+  max-width: 40ch;
+}
+.fxa .b-a {
+  grid-area: span 2 / span 2;
+  justify-content: space-between;
+}
+.fxa .b-b {
+  grid-column: span 2;
+}
+.fxa .b-b {
+  flex-direction: row;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+.fxa .b-b .bt {
+  align-self: flex-start;
+  max-width: 44%;
+}
+.fxa .calm {
+  border-radius: 22px;
+  background: rgb(255, 255, 255);
+  border: 1px solid var(--line);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.fxa .cn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.fxa .cn > div {
+  flex: 1 1 0%;
+}
+.fxa .cn b {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+}
+.fxa .cn small {
+  font-size: 13px;
+  color: var(--muted);
+}
+.fxa .cn em {
+  font-style: normal;
+  font-size: 13px;
+  color: rgb(107, 119, 115);
+}
+.fxa .ci {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: rgb(236, 248, 244);
+  display: grid;
+  place-items: center;
+  font-size: 19px;
+  color: rgb(14, 107, 92);
+}
+.fxa .cg {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.fxa .cg > div {
+  border-radius: 16px;
+  background: var(--stage);
+  padding: 14px 16px;
+}
+.fxa .cg small {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+}
+.fxa .cg b {
+  display: block;
+  font-size: 28px;
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  margin-top: 4px;
+}
+.fxa .cbar {
+  height: 8px;
+  border-radius: 9px;
+  background: rgb(238, 240, 242);
+  overflow: hidden;
+}
+.fxa .cbar i {
+  display: block;
+  height: 100%;
+  width: 0px;
+  border-radius: 9px;
+  background: var(--limeG);
+  transition: width 1.6s cubic-bezier(0.2, 0.8, 0.2, 1) 0.3s;
+}
+.fxa .cl {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--muted);
+}
+.fxa .cl span:first-child {
+  color: rgb(14, 107, 92);
+  font-weight: 500;
+}
+.fxa .fee {
+  width: 52%;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(12px);
+  padding: 8px 16px;
+}
+.fxa .fee > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0px;
+  font-size: 14px;
+  border-bottom: 1px solid rgba(16, 24, 22, 0.07);
+}
+.fxa .fee > div:last-child {
+  border: 0px;
+}
+.fxa .fee span {
+  color: rgb(22, 78, 68);
+}
+.fxa .fee b {
+  font-weight: 600;
+}
+.fxa .fee .tot b {
+  font-size: 20px;
+  letter-spacing: -0.03em;
+}
+.fxa .b-c {
+  justify-content: space-between;
+}
+.fxa .lk {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  display: grid;
+  place-items: center;
+  font-size: 26px;
+  color: rgb(69, 194, 168);
+}
+.fxa .lk .lr {
+  position: absolute;
+  inset: 0px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+.fxa .lk .lr.r2 {
+  inset: -14px;
+  border-color: rgba(255, 255, 255, 0.07);
+}
+.fxa .frz {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 52px;
+  padding: 0px 8px 0px 18px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.8);
+}
+.fxa .frz .sw {
+  width: 46px;
+  height: 28px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.18);
+  position: relative;
+  transition: background 0.4s;
+}
+.fxa .frz .sw i {
+  position: absolute;
+  left: 3px;
+  top: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgb(255, 255, 255);
+  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.fxa .frz.on .sw {
+  background: rgb(69, 194, 168);
+}
+.fxa .frz.on .sw i {
+  transform: translateX(18px);
+  background: rgb(16, 24, 22);
+}
+.fxa .b-d {
+  justify-content: space-between;
+}
+.fxa .mem2 {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.fxa .avs {
+  display: flex;
+}
+.fxa .avs img {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid rgb(255, 255, 255);
+  margin-left: -12px;
+}
+.fxa .avs img:first-child {
+  margin-left: 0px;
+}
+.fxa .mem2 b {
+  display: block;
+  font-size: 28px;
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+.fxa .mem2 small {
+  font-size: 13px;
+  color: var(--muted);
+}
+@media (max-width: 1000px) {
+  .fxa .bento {
+    grid-template-columns: 1fr 1fr;
+  }
+  .fxa .b-a,
+  .fxa .b-b {
+    grid-column: span 2;
+  }
+  .fxa .b-a {
+    grid-row: auto;
+  }
+}
+@media (max-width: 640px) {
+  .fxa .bento {
+    grid-template-columns: 1fr;
+  }
+  .fxa .b-a,
+  .fxa .b-b {
+    grid-column: auto;
+  }
+  .fxa .b-b {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .fxa .b-b .bt {
+    max-width: none;
+  }
+  .fxa .fee {
+    width: auto;
+  }
+}
+.fxa .crow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.fxa .crow > div {
+  flex: 1 1 0%;
+}
+.fxa .crow b {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+}
+.fxa .crow small {
+  font-size: 12px;
+  color: var(--muted);
+}
+.fxa .crow em {
+  font-style: normal;
+  font-size: 14px;
+  font-weight: 600;
+}
+.fxa .crow em.in {
+  color: rgb(14, 107, 92);
+}
+.fxa .ci.s {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  font-size: 16px;
+  background: var(--stage);
+  color: rgb(85, 98, 93);
+}
+.fxa .lk {
+  margin: 14px 0px 0px 14px;
+}
+@media (max-width: 400px) {
+  .fxa {
+    --pad: 20px;
+  }
+  .fxa h2 {
+    font-size: 34px;
+  }
+  .fxa .calm {
+    padding: 14px;
+    gap: 14px;
+  }
+  .fxa .cn b {
+    font-size: 14px;
+  }
+  .fxa .cn em {
+    display: none;
+  }
+  .fxa .cg b {
+    font-size: 22px;
+  }
+  .fxa .cg > div {
+    padding: 12px;
+  }
+  .fxa .crow b,
+  .fxa .crow small {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .fxa .crow > div {
+    min-width: 0px;
+  }
+  .fxa .fee {
+    padding: 6px 12px;
+  }
+  .fxa .fee > div {
+    font-size: 13px;
+  }
+  .fxa .nums .card b {
+    font-size: 36px;
+  }
+}
+.fxa .card.dark :focus-visible {
+  outline-color: rgb(69, 194, 168);
+}
+/* ---------- box: the outer element sizes the card ---------- */
+.fxa {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: transparent !important;
+}
+.fxa [data-fxroot] {
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  max-width: none !important;
+  box-sizing: border-box;
+  margin: 0 !important;
+  position: relative !important;
+  inset: auto !important;
+  transform: none !important;
+}
+.fxa i[data-svg] {
+  font-style: normal;
+  line-height: 1;
+}
+.fxa i[data-svg] > svg {
+  display: block;
+  width: 1em;
+  height: 1em;
+}
+.fxa {
+  overflow: visible;
+}
