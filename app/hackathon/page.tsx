@@ -1,7 +1,8 @@
+import { HackathonBoard } from '@/components/hackathon/hackathon-board';
+import { ToolJsonLd } from '@/components/json-ld';
 import type { Metadata } from 'next';
 import { createPageMetadata } from '@/lib/metadata';
 import { listHackathonsSplit } from '@/lib/db/hackathons';
-import HackathonClient from './HackathonClient';
 
 export const dynamic = 'force-dynamic';
 
@@ -13,5 +14,12 @@ export const metadata: Metadata = {
 
 export default async function HackathonPage() {
   const { upcoming, past } = await listHackathonsSplit();
-  return <HackathonClient upcoming={upcoming} past={past} />;
+  // en-CA writes dates as YYYY-MM-DD.
+  const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Dhaka' });
+  return (
+    <>
+      <ToolJsonLd page="hackathon" />
+      <HackathonBoard upcoming={upcoming} past={past} today={today} />
+    </>
+  );
 }
