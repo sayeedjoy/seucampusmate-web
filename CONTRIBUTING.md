@@ -52,10 +52,10 @@ Thanks for wanting to contribute to **SEU CampusMate**—the web companion for S
 
 ### Before Submitting
 
-- Run `npm run lint` — no ESLint errors
+- Run `npm run lint` — no new Oxlint errors
 - Run `npm run build` — build succeeds
 - Remove unused imports and files
-- Format code (Prettier if configured)
+- Format the files you changed with Oxfmt (`npx oxfmt <files>`)
 - Comment non-obvious logic
 
 ---

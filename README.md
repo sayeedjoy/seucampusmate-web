@@ -78,7 +78,10 @@ Some features work without all variables; academic calendar, blood donors, and C
 | `npm run dev` | Start development server at [localhost:3000](http://localhost:3000) |
 | `npm run build` | Build for production |
 | `npm run start` | Start production server |
-| `npm run lint` | Run ESLint |
+| `npm run lint` | Run Oxlint |
+| `npm run lint:fix` | Run Oxlint and apply safe fixes |
+| `npm run fmt` | Format code with Oxfmt |
+| `npm run fmt:check` | Check formatting |
 
 ## Docker
 
