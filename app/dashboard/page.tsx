@@ -14,6 +14,9 @@ import {
   SidebarTrigger,
 } from "@/components/ui/sidebar"
 
+// Template page, not part of the public site.
+export const metadata = { robots: { index: false, follow: false } }
+
 export default function Page() {
   return (
     <SidebarProvider>
