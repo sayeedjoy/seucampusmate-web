@@ -1,20 +1,21 @@
-import CgpaCalculator from './CgpaCalculator';
+import { ToolJsonLd } from '@/components/json-ld';
+import { ToolFaq } from '@/components/tool-faq';
+import { ToolPage } from '@/components/tools/kit';
+import { cgpaFaq } from '@/lib/faqs';
 import { createPageMetadata } from '@/lib/metadata';
+import CgpaCalculator from './CgpaCalculator';
 
 export const metadata = createPageMetadata('cgpaCalculator');
 
 export default function CGPACalculatorPage() {
-    return (
-        <div className="mx-auto max-w-6xl px-4 py-6">
-            <div className="mb-8">
-                <h1 className="text-2xl font-semibold tracking-tight text-foreground md:text-3xl">
-                    CGPA Calculator
-                </h1>
-                <p className="mt-1.5 text-sm text-muted-foreground">
-                    Calculate your Cumulative Grade Point Average and track your academic performance.
-                </p>
-            </div>
-            <CgpaCalculator />
-        </div>
-    );
+  return (
+    <ToolPage
+      title="CGPA calculator"
+      text="Add your courses with their credits and grades. Your Cumulative Grade Point Average updates as you go."
+    >
+      <ToolJsonLd page="cgpaCalculator" faq={cgpaFaq} />
+      <CgpaCalculator />
+      <ToolFaq items={cgpaFaq} />
+    </ToolPage>
+  );
 }
