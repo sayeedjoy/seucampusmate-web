@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { Sparkles, Check } from "lucide-react";
+import { CrownIcon, Tick02Icon } from '@hugeicons/core-free-icons';
+import { HugeiconsIcon } from '@hugeicons/react';
 import {
   Dialog,
   DialogContent,
@@ -35,7 +36,7 @@ export function UpgradeDialog({
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <div className="mb-2 flex h-11 w-11 items-center justify-center rounded-full bg-primary/10">
-            <Sparkles className="h-5 w-5 text-primary" />
+            <HugeiconsIcon icon={CrownIcon} className="h-5 w-5 text-primary" />
           </div>
           <DialogTitle>
             {featureConfig
@@ -55,7 +56,7 @@ export function UpgradeDialog({
               key={benefit}
               className="flex items-start gap-2 text-sm text-muted-foreground"
             >
-              <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+              <HugeiconsIcon icon={Tick02Icon} className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
               <span>{benefit}</span>
             </li>
           ))}

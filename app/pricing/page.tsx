@@ -1,66 +1,59 @@
-import { Container } from "@/components/ui/container";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
-import { createPageMetadata } from "@/lib/metadata";
-import { PricingPlans } from "@/components/premium/PricingPlans";
+import { CtaBand } from '@/components/site/cta-band';
+import { FaqList } from '@/components/site/faq';
+import { PageHero } from '@/components/site/page-hero';
+import { Reveal } from '@/components/site/reveal';
+import { h2, lead, PillLink, SectionHead, wrap } from '@/components/site/ui';
+import { PlanCards, PlanComparison } from '@/components/premium/PricingPlans';
+import { JsonLd } from '@/components/json-ld';
+import { pricingFaq } from '@/lib/faqs';
+import { createPageMetadata } from '@/lib/metadata';
+import { getBreadcrumbStructuredData, getFaqStructuredData } from '@/lib/structured-data';
 
-export const metadata = createPageMetadata("pricing");
-
-const FAQ = [
-  {
-    q: "Is CampusMate free to use?",
-    a: "Yes. All core tools — CGPA and tuition calculators, exam routine search, academic calendar, blood donors, CP leaderboard and hackathons — are free forever. Premium removes usage limits and unlocks extra features.",
-  },
-  {
-    q: "What does Premium include?",
-    a: "Unlimited resume builder and cover page PDF exports, unlimited AI assistant messages, unlimited assessment tracking, exam routine PDF export, and priority access to new tools.",
-  },
-  {
-    q: "How am I billed, and who processes payment?",
-    a: "Premium is a one-time purchase of USD 9.99 that gives you lifetime access. Payment is processed by Paddle.com, our Merchant of Record, which handles payment, invoicing and applicable taxes. There is no subscription and nothing renews.",
-  },
-  {
-    q: "Can I get a refund?",
-    a: "Yes. You can request a full refund within 14 days of your purchase. See our Refund Policy for details.",
-  },
-];
+export const metadata = createPageMetadata('pricing');
 
 export default function PricingPage() {
   return (
-    <Container className="py-16">
-      <div className="mx-auto max-w-5xl">
-        <div className="mb-12 text-center">
-          <h1 className="mb-3 text-4xl font-bold tracking-tight text-foreground">
-            Simple, student-friendly pricing
-          </h1>
-          <p className="mx-auto max-w-2xl text-lg text-muted-foreground">
-            Start free and upgrade when you need unlimited exports and tools. Pay
-            once — no subscriptions, no hidden fees.
-          </p>
+    <>
+      <JsonLd nodes={[getFaqStructuredData(pricingFaq), getBreadcrumbStructuredData('pricing')]} />
+      <PageHero
+        title="Simple pricing for students."
+        text="Start free and upgrade when you need unlimited exports and tools. Pay once, with no subscription and no hidden fees."
+      />
+      <Reveal className={wrap}>
+        <div className="mx-auto max-w-[900px]">
+          <PlanCards />
         </div>
+      </Reveal>
 
-        <PricingPlans />
+      <section className={`${wrap} flex flex-col gap-10 pt-20 desk:pt-28`}>
+        <Reveal>
+          <SectionHead
+            title="Compare every feature."
+            text="What each plan includes, side by side."
+          />
+        </Reveal>
+        <Reveal>
+          <PlanComparison />
+        </Reveal>
+      </section>
 
-        <div className="mx-auto mt-16 max-w-3xl">
-          <h2 className="mb-6 text-center text-2xl font-semibold text-foreground">
-            Frequently asked questions
-          </h2>
-          <Accordion type="single" collapsible className="w-full">
-            {FAQ.map((item, i) => (
-              <AccordionItem key={item.q} value={`item-${i}`}>
-                <AccordionTrigger className="text-left">{item.q}</AccordionTrigger>
-                <AccordionContent className="text-muted-foreground">
-                  {item.a}
-                </AccordionContent>
-              </AccordionItem>
-            ))}
-          </Accordion>
-        </div>
-      </div>
-    </Container>
+      <section
+        className={`${wrap} flex flex-col gap-8 pt-20 desk:flex-row desk:gap-[60px] desk:pt-28`}
+      >
+        <Reveal className="flex flex-col items-start gap-5 desk:w-[434px] desk:shrink-0">
+          <h2 className={h2}>Billing questions.</h2>
+          <p className={`${lead} max-w-[330px]`}>Still unsure? Write to us before you pay.</p>
+          <PillLink href="/contact">Contact support</PillLink>
+        </Reveal>
+        <Reveal className="flex-1" delay={0.05}>
+          <FaqList items={pricingFaq} />
+        </Reveal>
+      </section>
+
+      <CtaBand
+        title="Try it free first."
+        text="Every core tool works without paying. Get the app and see if it fits your semester."
+      />
+    </>
   );
 }
