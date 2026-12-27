@@ -128,3 +128,50 @@ export function getItemListStructuredData(
     })),
   };
 }
+
+export function getPricingStructuredData(): Node {
+  return {
+    '@type': 'SoftwareApplication',
+    '@id': `${SITE}/pricing#product`,
+    name,
+    description,
+    url: `${SITE}/pricing`,
+    applicationCategory: 'EducationalApplication',
+    operatingSystem: 'Web, Android',
+    publisher: { '@id': ORG_ID },
+    offers: [
+      {
+        '@type': 'Offer',
+        name: 'Free Plan',
+        description:
+          'Core academic tools (CGPA, tuition, exam routine, bus map, calendar, blood donors, CP leaderboard) plus monthly PDF export allowances.',
+        price: '0',
+        priceCurrency: business.currency,
+        availability: 'https://schema.org/InStock',
+        url: `${SITE}/pricing`,
+      },
+      {
+        '@type': 'Offer',
+        name: 'Premium Plan (One-time)',
+        description:
+          'Lifetime one-time purchase unlocking unlimited PDF exports, unlimited assessment tracking, exam routine PDF export, and unlimited AI assistant messages.',
+        price: business.price,
+        priceCurrency: business.currency,
+        availability: 'https://schema.org/InStock',
+        url: `${SITE}/pricing`,
+        priceSpecification: {
+          '@type': 'UnitPriceSpecification',
+          price: business.price,
+          priceCurrency: business.currency,
+          billingDuration: 'P0D',
+        },
+        hasMerchantReturnPolicy: {
+          '@type': 'MerchantReturnPolicy',
+          applicableCountry: 'BD',
+          returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
+          merchantReturnDays: Number(business.refundWindowDays),
+        },
+      },
+    ],
+  };
+}

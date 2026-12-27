@@ -21,6 +21,11 @@ ${toolGroups
   )
   .join('\n\n')}
 
+## Pricing
+
+- Free ($0 ${business.currency}): Core academic tools and monthly PDF export allowances.
+- Premium ($${business.price} ${business.currency}, one-time purchase, ${business.refundWindowDays}-day refund window): Unlimited resume and cover page PDF exports, unlimited assessment tracking, exam routine PDF export, and unlimited AI assistant messages. See [Pricing](${url}/pricing).
+
 ## Common questions
 
 ${faq.map(({ q, a }) => `### ${q}\n\n${a}`).join('\n\n')}
@@ -29,6 +34,8 @@ ${faq.map(({ q, a }) => `### ${q}\n\n${a}`).join('\n\n')}
 
 - [Android app](${playStoreUrl})
 - [All web tools](${url}/tools)
+- [API Catalog (RFC 9727)](${url}/.well-known/api-catalog)
+- [OpenAPI specification](${url}/openapi.json)
 - [About](${url}/about)
 - [Contact](${url}/contact): ${business.supportEmail}
 - [Source code](${social.github})

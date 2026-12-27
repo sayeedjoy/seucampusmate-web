@@ -7,14 +7,24 @@ import { PlanCards, PlanComparison } from '@/components/premium/PricingPlans';
 import { JsonLd } from '@/components/json-ld';
 import { pricingFaq } from '@/lib/faqs';
 import { createPageMetadata } from '@/lib/metadata';
-import { getBreadcrumbStructuredData, getFaqStructuredData } from '@/lib/structured-data';
+import {
+  getBreadcrumbStructuredData,
+  getFaqStructuredData,
+  getPricingStructuredData,
+} from '@/lib/structured-data';
 
 export const metadata = createPageMetadata('pricing');
 
 export default function PricingPage() {
   return (
     <>
-      <JsonLd nodes={[getFaqStructuredData(pricingFaq), getBreadcrumbStructuredData('pricing')]} />
+      <JsonLd
+        nodes={[
+          getPricingStructuredData(),
+          getFaqStructuredData(pricingFaq),
+          getBreadcrumbStructuredData('pricing'),
+        ]}
+      />
       <PageHero
         title="Simple pricing for students."
         text="Start free and upgrade when you need unlimited exports and tools. Pay once, with no subscription and no hidden fees."
