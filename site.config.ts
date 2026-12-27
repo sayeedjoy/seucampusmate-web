@@ -6,16 +6,18 @@ export const siteConfig = {
   tagline: "Your Academic Companion",
   url: "https://campusmate.app",
 
+  playStoreUrl: "https://play.google.com/store/apps/details?id=com.apppulse.seu&hl=en",
+
   navLinks: [
     { label: "Home", href: "/" },
     { label: "Features", href: "/#features" },
-    { label: "CP Leaderboard", href: "/cp" },
-    { label: "Hackathons", href: "/hackathon" },
+    { label: "Tools", href: "/tools" },
     { label: "About", href: "/about" },
     { label: "Contact", href: "/contact" },
   ] as const,
 
   quickLinks: [
+    { href: "/tools", label: "All tools" },
     { href: "/tools/cgpa-calculator", label: "CGPA Calculator" },
     { href: "/tools/attendance-calculator", label: "Attendance Tracker" },
     { href: "/tools/question-bank", label: "Question Bank" },
@@ -26,8 +28,7 @@ export const siteConfig = {
   supportLinks: [
     { href: "/about", label: "About Us" },
     { href: "/contact", label: "Contact Us" },
-    { href: "/contact", label: "Help Center" },
-    { href: "/contact", label: "Feedback" },
+    { href: "/bus", label: "Bus Routes" },
   ] as const,
 
   // Rendered in the footer "Legal" column. Kept here (not in the navbar) so Paddle's
@@ -54,10 +55,10 @@ export const siteConfig = {
   },
 
   openGraph: {
-    defaultImage: "/logo.webp",
+    defaultImage: "/brand/og.jpg",
     imageWidth: 1200,
     imageHeight: 630,
-    imageAlt: "SEU CampusMate Logo",
+    imageAlt: "SEU CampusMate, the campus app for Southeast University",
   },
 } as const;
 

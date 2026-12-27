@@ -17,15 +17,12 @@ export {
 } from '../metadata';
 
 export {
-    getOrganizationStructuredData,
-    getWebSiteStructuredData,
-    getWebApplicationStructuredData,
+    getSiteStructuredData,
+    getMobileAppStructuredData,
+    getFaqStructuredData,
     getBreadcrumbStructuredData,
-    getSoftwareApplicationStructuredData,
-    type OrganizationStructuredData,
-    type WebSiteStructuredData,
-    type WebApplicationStructuredData,
-    type BreadcrumbStructuredData
+    getWebToolStructuredData,
+    getItemListStructuredData
 } from '../structured-data';
 
 export {

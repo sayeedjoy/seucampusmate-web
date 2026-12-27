@@ -1,160 +1,130 @@
-export interface OrganizationStructuredData {
-  "@context": string;
-  "@type": string;
-  name: string;
-  description: string;
-  url: string;
-  logo: string;
-  sameAs: string[];
-  contactPoint: {
-    "@type": string;
-    contactType: string;
-    email: string;
-  };
-  address?: {
-    "@type": string;
-    addressCountry: string;
-    addressLocality: string;
-  };
-}
+import type { FaqItem } from '@/lib/faqs';
+import { pageMetadata, type PageMetadataKey } from '@/lib/metadata';
+import { siteConfig } from '@/site.config';
 
-export interface WebSiteStructuredData {
-  "@context": string;
-  "@type": string;
-  name: string;
-  description: string;
-  url: string;
-  potentialAction: {
-    "@type": string;
-    target: {
-      "@type": string;
-      urlTemplate: string;
-    };
-    "query-input": string;
-  };
-}
+type Node = Record<string, unknown>;
 
-export interface WebApplicationStructuredData {
-  "@context": string;
-  "@type": string;
-  name: string;
-  description: string;
-  url: string;
-  applicationCategory: string;
-  operatingSystem: string;
-  offers: {
-    "@type": string;
-    price: string;
-    priceCurrency: string;
-  };
-  author: {
-    "@type": string;
-    name: string;
-  };
-}
+const { url: SITE, name, description, business, social, playStoreUrl } = siteConfig;
+const PLAY_URL = playStoreUrl.replace(/&hl=.*$/, '');
+const ORG_ID = `${SITE}/#organization`;
+const SITE_ID = `${SITE}/#website`;
 
-export interface BreadcrumbStructuredData {
-  "@context": string;
-  "@type": string;
-  itemListElement: Array<{
-    "@type": string;
-    position: number;
-    name: string;
-    item: string;
-  }>;
-}
+const pageUrl = (path: string) => (path === '/' ? SITE : `${SITE}${path}`);
 
-// Organization structured data
-export function getOrganizationStructuredData(): OrganizationStructuredData {
-  return {
-    "@context": "https://schema.org",
-    "@type": "Organization",
-    name: "SEU CampusMate",
-    description: "A comprehensive student companion app for Southeast University offering academic tools, calculators, and campus resources.",
-    url: "https://campusmate.app",
-    logo: "https://campusmate.app/logo.webp",
-    sameAs: ["https://github.com/sayeedjoy/seucampusmate-web"],
-    contactPoint: {
-      "@type": "ContactPoint",
-      contactType: "customer service",
-      email: "hellojubairmoaj@gmail.com"
-    }
-  };
-}
+/** Which Southeast University this is: there is another one in Nanjing, China. */
+const university = {
+  '@type': 'CollegeOrUniversity',
+  name: 'Southeast University',
+  alternateName: 'SEU',
+  url: 'https://seu.edu.bd',
+  address: { '@type': 'PostalAddress', addressLocality: 'Dhaka', addressCountry: 'BD' },
+};
 
-// Website structured data with search action
-export function getWebSiteStructuredData(): WebSiteStructuredData {
-  return {
-    "@context": "https://schema.org",
-    "@type": "WebSite",
-    name: "SEU CampusMate",
-    description: "Ultimate tool for SEU Students - CGPA calculator, attendance tracker, exam routine, and more academic tools.",
-    url: "https://campusmate.app",
-    potentialAction: {
-      "@type": "SearchAction",
-      target: {
-        "@type": "EntryPoint",
-        urlTemplate: "https://campusmate.app/search?q={search_term_string}"
+/** Publisher and site, rendered on every public page. Other nodes point here by @id. */
+export function getSiteStructuredData(): Node[] {
+  return [
+    {
+      '@type': 'Organization',
+      '@id': ORG_ID,
+      name,
+      alternateName: siteConfig.shortName,
+      description: 'A student-built app and website for Southeast University in Dhaka, Bangladesh.',
+      url: SITE,
+      logo: { '@type': 'ImageObject', url: `${SITE}/brand/app-icon.png`, width: 512, height: 512 },
+      sameAs: [social.github, PLAY_URL],
+      areaServed: { '@type': 'Country', name: 'Bangladesh' },
+      contactPoint: {
+        '@type': 'ContactPoint',
+        contactType: 'customer support',
+        email: business.supportEmail,
       },
-      "query-input": "required name=search_term_string"
-    }
-  };
-}
-
-// Web application structured data
-export function getWebApplicationStructuredData(): WebApplicationStructuredData {
-  return {
-    "@context": "https://schema.org",
-    "@type": "WebApplication",
-    name: "SEU CampusMate",
-    description: "A student companion app for Southeast University offering class routine widgets, CGPA and attendance calculators, faculty reviews, forums, and academic tools.",
-    url: "https://campusmate.app",
-    applicationCategory: "EducationApplication",
-    operatingSystem: "Web Browser",
-    offers: {
-      "@type": "Offer",
-      price: "0",
-      priceCurrency: "USD"
     },
-    author: {
-      "@type": "Organization",
-      name: "SEU CampusMate Team"
-    }
+    {
+      '@type': 'WebSite',
+      '@id': SITE_ID,
+      name,
+      alternateName: siteConfig.shortName,
+      url: SITE,
+      description,
+      inLanguage: 'en',
+      about: university,
+      publisher: { '@id': ORG_ID },
+    },
+  ];
+}
+
+export function getMobileAppStructuredData(): Node {
+  return {
+    '@type': 'MobileApplication',
+    '@id': `${SITE}/#app`,
+    name,
+    description,
+    url: SITE,
+    installUrl: PLAY_URL,
+    operatingSystem: 'Android',
+    applicationCategory: 'EducationalApplication',
+    image: `${SITE}/brand/app-icon.png`,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    audience: { '@type': 'EducationalAudience', educationalRole: 'student' },
+    publisher: { '@id': ORG_ID },
   };
 }
 
-// Breadcrumb structured data
-export function getBreadcrumbStructuredData(items: Array<{ name: string; url: string }>): BreadcrumbStructuredData {
+export function getFaqStructuredData(items: readonly FaqItem[]): Node {
   return {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: items.map((item, index) => ({
-      "@type": "ListItem",
-      position: index + 1,
+    '@type': 'FAQPage',
+    mainEntity: items.map(({ q, a }) => ({
+      '@type': 'Question',
+      name: q,
+      acceptedAnswer: { '@type': 'Answer', text: a },
+    })),
+  };
+}
+
+export function getBreadcrumbStructuredData(page: PageMetadataKey): Node {
+  const { title, path } = pageMetadata[page];
+  const trail = [{ name: 'Home', path: '/' }];
+  if (path.startsWith('/tools/')) trail.push({ name: 'Tools', path: '/tools' });
+  trail.push({ name: title, path });
+  return {
+    '@type': 'BreadcrumbList',
+    itemListElement: trail.map((item, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
       name: item.name,
-      item: item.url
-    }))
+      item: pageUrl(item.path),
+    })),
   };
 }
 
-// Software application structured data for tools
-export function getSoftwareApplicationStructuredData(toolName: string, description: string, url: string) {
+export function getWebToolStructuredData(page: PageMetadataKey): Node {
+  const { title, description: text, path } = pageMetadata[page];
   return {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    name: toolName,
-    description: description,
-    url: url,
-    applicationCategory: "EducationalApplication",
-    operatingSystem: "Web Browser",
-    offers: {
-      "@type": "Offer",
-      price: "0",
-      priceCurrency: "USD"
-    },
-    author: {
-      "@type": "Organization",
-      name: "SEU CampusMate Team"
-    }
+    '@type': 'WebApplication',
+    name: title,
+    description: text,
+    url: pageUrl(path),
+    applicationCategory: 'EducationalApplication',
+    operatingSystem: 'Any',
+    browserRequirements: 'Requires JavaScript',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    isPartOf: { '@id': SITE_ID },
+    publisher: { '@id': ORG_ID },
+  };
+}
+
+export function getItemListStructuredData(
+  listName: string,
+  items: ReadonlyArray<{ name: string; href: string }>,
+): Node {
+  return {
+    '@type': 'ItemList',
+    name: listName,
+    itemListElement: items.map((item, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: item.name,
+      url: pageUrl(item.href),
+    })),
   };
 }
